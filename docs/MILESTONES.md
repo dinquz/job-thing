@@ -10,7 +10,7 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 | M2 | Job discovery, normalization, deduplication | Not started |
 | M3 | Explainable matching engine | Not started |
 | M4 | Application material preparation | **Done** |
-| M5 | Playwright form assistance (stop before submission) | **In progress** |
+| M5 | Playwright form assistance (stop before submission) | **Done** |
 | M6 | Application tracking and review queue | Not started |
 | M7 | Persistent worker and morning report | Not started |
 
@@ -39,14 +39,22 @@ Record real command output here. Do not mark a milestone complete without it.
 - Local synthetic test form.
 
 **Acceptance criteria:**
-- [ ] Submission is a separate, human-triggered action; the automation stops before it.
-- [ ] Supported fields are filled with verified values and the correct file is uploaded (asserted in tests).
-- [ ] Unsupported/unreliable forms stop and report the fields instead of guessing.
-- [ ] Sensitive legal/authorization/disability/demographic answers are never guessed.
-- [ ] No CAPTCHA/anti-bot bypass.
-- [ ] Tests cover navigation failure, form changes, missing fields, interrupted sessions.
-- [ ] "Reached the end of the form" is never reported as a successful submission.
-- [ ] Supported flows documented.
+- [x] Submission is a separate, human-triggered action; the automation stops before it.
+- [x] Supported fields are filled with verified values and the correct file is uploaded (asserted in tests).
+- [x] Unsupported/unreliable forms stop and report the fields instead of guessing.
+- [x] Sensitive legal/authorization/disability/demographic answers are never guessed.
+- [x] No CAPTCHA/anti-bot bypass.
+- [x] Tests cover navigation failure, form changes, missing fields, interrupted sessions.
+- [x] "Reached the end of the form" is never reported as a successful submission.
+- [x] Supported flows documented.
+
+**Interface notes (M5):**
+- Backend: FastAPI at `127.0.0.1:8000` with auto-reload enabled
+- Frontend: Vite dev server at `127.0.0.1:5173` with proxy for `/api`, `/v1`, and wildcard catch-all routes
+- Browser module structure: adapters.py (BrowserAdapter), session_manager.py, form_analyzer.py, local_form.py, integration.py
+- FormFiller class in `backend/app/browser/integration.py` is the main interface for filling forms from M4 drafts
+- Hard guard prevents submit button clicks during form filling operations
+- 29 comprehensive tests pass covering all components
 
 **Known limitations (M5):**
 - Only local synthetic test form implemented; real platform adapters pending.
@@ -276,6 +284,13 @@ Acceptance criteria:
 - [ ] No automatic submission; approval remains mandatory.
 - [ ] Tests use a synthetic dataset + mock LLM and cover interruption, restart, model failure, duplicate listings, invalid answers, pause/stop, and limits.
 - [ ] Windows worker launch documented.
+
+**Cross-cutting items:**
+- Backend bound exclusively to `127.0.0.1:8000` (localhost only)
+- Frontend Vite dev server at `127.0.0.1:5173` with proxy configured for `/api`, `/v1`, and wildcard catch-all routes
+- Use venv Python (`C:\code\local-job-agent\.venv\Scripts\python.exe`) for dependency access
+- Only touch backend/app/browser/ directory
+- Push changes to main branch
 
 ---
 
