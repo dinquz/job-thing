@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile · Local Job Agent</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand__icon" src="/icon.png" alt="" width="44" height="44"
+             onerror="this.style.display='none'">
+        <div>
+          <h1>My Profile</h1>
+          <p>One local profile for one-click application filling</p>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <span class="updated" id="save-status" aria-live="polite"></span>
+        <a class="btn" href="/">← Job board</a>
+        <button class="btn btn--primary" id="save" type="button">Save profile</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel profile-intro">
+        <div>
+          <h2>Your information stays here</h2>
+          <p>
+            This profile is stored in local SQLite and is only used by the local browser
+            filler. The filler never submits an application. It fills the form, uploads
+            your resume, and stops so you can review and submit it yourself.
+          </p>
+        </div>
+        <div class="profile-intro__note">
+          <strong>Approval matters.</strong> Sensitive questions are only filled when you
+          type an answer and tick <em>Approved</em>. Otherwise they are left blank and
+          reported back to you.
+        </div>
+      </section>
+
+      <div class="alert" id="missing" role="status" hidden></div>
+      <div class="alert alert--ok" id="seeded" role="status" hidden></div>
+      <div class="alert" id="error" role="alert" hidden></div>
+
+      <form id="profile-form" autocomplete="off">
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Contact</h2>
+              <p>Used for name, email, phone, and address fields.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>First name</span>
+              <input name="first_name" type="text">
+            </label>
+            <label class="field">
+              <span>Last name</span>
+              <input name="last_name" type="text">
+            </label>
+            <label class="field field--wide">
+              <span>Full name</span>
+              <input name="full_name" type="text" placeholder="Ada Lovelace">
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" placeholder="you@example.com">
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input name="phone" type="tel" placeholder="(555) 123-4567">
+            </label>
+            <label class="field field--wide">
+              <span>Street address</span>
+              <input name="address_line1" type="text">
+            </label>
+            <label class="field field--wide">
+              <span>Address line 2</span>
+              <input name="address_line2" type="text" placeholder="Apt, suite, unit">
+            </label>
+            <label class="field">
+              <span>City</span>
+              <input name="city" type="text">
+            </label>
+            <label class="field">
+              <span>State / province</span>
+              <input name="state" type="text">
+            </label>
+            <label class="field">
+              <span>Postal code</span>
+              <input name="postal_code" type="text">
+            </label>
+            <label class="field">
+              <span>Country</span>
+              <input name="country" type="text" placeholder="United States">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Links</h2>
+              <p>Portfolio, LinkedIn, and GitHub fields.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field field--wide">
+              <span>LinkedIn URL</span>
+              <input name="linkedin_url" type="url" placeholder="https://www.linkedin.com/in/you">
+            </label>
+            <label class="field field--wide">
+              <span>GitHub URL</span>
+              <input name="github_url" type="url" placeholder="https://github.com/you">
+            </label>
+            <label class="field field--wide">
+              <span>Portfolio / website</span>
+              <input name="portfolio_url" type="url" placeholder="https://your-site.example">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Professional</h2>
+              <p>Current role, experience, education, and reusable text.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Current title</span>
+              <input name="current_title" type="text">
+            </label>
+            <label class="field">
+              <span>Current company</span>
+              <input name="current_company" type="text">
+            </label>
+            <label class="field">
+              <span>Years of experience</span>
+              <input name="years_experience" type="number" min="0" max="60" step="0.5">
+            </label>
+            <label class="field">
+              <span>Highest degree</span>
+              <input name="highest_degree" type="text" placeholder="Bachelor of Science">
+            </label>
+            <label class="field">
+              <span>Field of study</span>
+              <input name="field_of_study" type="text">
+            </label>
+            <label class="field">
+              <span>University</span>
+              <input name="university" type="text">
+            </label>
+            <label class="field">
+              <span>Graduation year</span>
+              <input name="graduation_year" type="number" min="1950" max="2100">
+            </label>
+            <label class="field field--wide">
+              <span>Skills</span>
+              <textarea name="skills" rows="3" placeholder="Python, threat intelligence, reverse engineering"></textarea>
+            </label>
+            <label class="field field--wide">
+              <span>Professional summary</span>
+              <textarea name="professional_summary" rows="5" placeholder="A short, factual summary you would use on an application."></textarea>
+            </label>
+            <label class="field field--wide">
+              <span>Cover letter / “why this role” text</span>
+              <textarea name="cover_letter" rows="5" placeholder="Optional. Only used where a form asks for a cover letter."></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Preferences</h2>
+              <p>Salary, work arrangement, and availability fields.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Desired salary</span>
+              <input name="desired_salary" type="text" placeholder="150000">
+            </label>
+            <label class="field">
+              <span>Work preference</span>
+              <select name="work_preference">
+                <option value="">Select…</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Available start date</span>
+              <input name="available_start_date" type="text" placeholder="2 weeks">
+            </label>
+            <label class="field field--check">
+              <input name="willing_to_relocate" type="checkbox">
+              <span>Willing to relocate</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Resume</h2>
+              <p>The file uploaded to resume/CV fields.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field field--wide">
+              <span>Attached resume</span>
+              <select name="resume_id" id="resume-select">
+                <option value="">No resume attached</option>
+              </select>
+            </label>
+            <label class="field field--wide">
+              <span>Upload a new resume</span>
+              <input name="resume_file" id="resume-file" type="file" accept=".pdf,.doc,.docx,.txt,.md">
+            </label>
+          </div>
+          <div class="profile-actions">
+            <button class="btn" id="upload-resume" type="button">Upload resume</button>
+            <span class="muted" id="resume-status"></span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Screening answers</h2>
+              <p>
+                These are legal, demographic, or authorization questions. The filler only
+                uses an answer after you tick <strong>Approved</strong>.
+              </p>
+            </div>
+          </div>
+          <div class="screening-list" id="screening-list"></div>
+        </section>
+
+        <div class="profile-savebar">
+          <button class="btn btn--primary" type="submit">Save profile</button>
+          <span class="muted">Saved locally. Nothing is sent to a cloud service.</span>
+        </div>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <span>Local-only by design. One-click filling stops before submission.</span>
+      <a class="link" href="/">Back to the job board</a>
+    </footer>
+  </div>
+
+  <script src="/profile-form.js" defer></script>
+  <script src="/profile.js" defer></script>
+</body>
+</html>

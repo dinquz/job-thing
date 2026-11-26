@@ -7,7 +7,7 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 |-----------|-------|--------|
 | M0 | Scaffold, configuration, SQLite, health check, dashboard shell, smoke tests, Windows scripts | **Complete** |
 | M1 | Resume ingestion and verified candidate profile | **Next** |
-| M2 | Job discovery, normalization, deduplication | Not started |
+| M2 | Job discovery, normalization, deduplication | **Core scraper delivered (early)** |
 | M3 | Explainable matching engine | Not started |
 | M4 | Application material preparation | **Done** |
 | M5 | Playwright form assistance (stop before submission) | **Done** |
@@ -20,9 +20,53 @@ Record real command output here. Do not mark a milestone complete without it.
 
 | Date | Check | Result |
 |------|-------|--------|
-| 2026-10-26 | Backend pytest | _pending — filled in after the first real run_ |
-| 2026-10-26 | Frontend production build | _pending_ |
-| 2026-10-26 | Live backend start + `/api/v1/health` | _pending_ |
+| 2026-11-16 | Backend pytest | **45 passed** (`python -m pytest`) |
+| 2026-11-16 | Remote-only live run (after fixes) | 1,146 postings; keyword expansion + seniority exclusion added; 3 remote roles exported (`jobs_2026-11-16_3roles.csv`: Samsara SecOps, Dropbox AppSec, Market Cloud); seen-store now marks only exported listings |
+| 2026-11-16 | Enhancement spec delivered | Age window 0–72h (`--min-age 0 --max-age 72`, min age configurable); strict US-only geo filter (`backend/services/geo.py`); absolute cross-run match rubric (title-confirmed security roles = 60 base + up to 40 skill points, description-only capped at 30); seniority excludes manager/director/head of/VP/staff/principal/distinguished/chief; stable job IDs in `JobPosting` for all 7 providers; new 13-column CSV schema; verified boards added (Anthropic/Stripe/Airbnb/Figma/Pinterest/Reddit + Notion); **97 tests passed** |
+| 2026-11-17 | Live run (US-only, 0–72h) | 1,841 fetched; funnel: 1,163 too old, 284 not US, 237 seniority, 155 below 60%; **2 exported** (`jobs_2026-11-17_2roles.csv`: Coinbase Product Security Engineer/Offensive Security 64%, Okta Security Architect DC 60%); scheduled task re-registered `--min-age 0 --max-age 72 --min-match 60` |
+| 2026-11-17 | Fresh cache-clear run, remote-only (all four platforms) | Prior exports + seen-jobs cache archived to `data/exports/archive/`; `scripts/fresh_remote_search.py` run from scratch: 6,961 fetched (ashby 1,000 / greenhouse 4,770 / lever 391 / workday 800), funnel: 6,650 older than 72h, 248 not remote, 22 hybrid, 1 Workday start-date conflict, 0 dupes; **39 verified unique remote rows** (`verified_remote_72h_2026-11-17_0304.csv`: greenhouse 32, workday 6, ashby 1, lever 0 — Lever had no remote postings in-window). Fixes made first: Ashby structured `workplaceType=Hybrid` now overrides a loose `isRemote=True` (OpenAI marks hybrids remote); dict-shaped `secondaryLocations` render as location names; Workday scans the newest 400 postings/site and enriches qualifying rows via the detail endpoint (description, timeType, explicit `startDate`); `updated_at`-only Greenhouse rows always excluded. Independent validator: platform reachability, 72h window, remote status, dedup, CSV-vs-report count all green; **100 tests passed** |
+| 2026-11-17 | US-remote + seniority-filtered rerun | `scripts/fresh_remote_search.py` now enforces, pre-export: US-remote-only (default-deny via `backend/services/geo.py` + description-evidence regex for ambiguous locations), title exclusions staff/principal/distinguished/manager (word-boundary), with audited funnel buckets (seniority / non-US / unverified-geo). Run: 6,966 fetched; 6,633 too old, 265 not remote, 24 hybrid, **12 seniority**, **16 non-US remote**, 0 geo-unverified, 0 dupes → **15 verified US-remote rows** (`verified_remote_72h_2026-11-17_1443.csv`: greenhouse 14, ashby 1; workday 0 — all in-window Workday remote roles are non-US, and NVIDIA 429'd all detail fetches). geo.py gained boundary-matched region codes (uki/neur/seur/japac). Validator green incl. funnel-sum invariant; **100 tests passed** |
+| 2026-11-17 | Evidence-audited rerun + test time-bomb fix | Funnel now records per-bucket exclusion evidence samples (`excluded_examples` in the audit report + console) so every exclusion is auditable. Fixed `test_seen_store_gets_only_exported_listings` regression: root cause was a frozen fixture clock (`NOW = Nov 16 12:00Z`) drifting into the real past, so a 2h-old fixture became ~29h old by wall clock; `run_scrape` now accepts a pinned `now` (threaded to `filter_and_rank`, `write_csv`, `ran_at`) and all four pipeline tests pin it — also defused two latent time-bombs in neighboring tests. Fresh run: 6,968 fetched (ashby 1,000 / greenhouse 4,778 / lever 390 / workday 800, zero failed targets, no rate-limit errors); funnel: 2 no title/URL, 6,625 too old, 272 not remote, 24 hybrid, 12 seniority, 16 non-US remote, 0 geo-unverified, 0 dupes → **17 verified US-remote rows** (`verified_remote_72h_2026-11-17_1531.csv`: greenhouse 16, ashby 1, lever 0, workday 0). Workday zero explained with data: NVIDIA detail enrichment succeeded this run (6/6 descriptions + explicit start dates, no conflicts) and every in-window Workday remote candidate is explicitly non-US (Germany/Poland/UK/Vietnam among samples; 1 UK Account Manager also seniority-excluded); NVIDIA's US-remote postings in the newest 400 are all 4–12 days old; Intel's only in-window remote posting is Malaysia. Validator green; **100 tests passed** |
+
+---
+
+## M2 (partial, delivered early) — Job discovery scraper + CSV export
+
+**Goal:** Jobbie-style discovery: pull fresh postings from public job APIs, keep only
+those posted within the recency window (default 24 hours) that match the uploaded
+resume, and save a timestamped CSV. Discovery only — nothing is ever applied to.
+
+**Delivered:**
+- `backend/providers/job_sources.py` — normalized `JobPosting` + seven public, key-free
+  sources: Arbeitnow, RemoteOK, Jobicy, Greenhouse boards (censys, huntress, cloudflare,
+  okta, gitlab, databricks, coinbase, verkada), Lever (spotify, palantir), Ashby
+  (openai, linear, supabase), and Workday career sites (nvidia, intel) — all verified
+  live before inclusion; override with `LJA_GREENHOUSE_BOARDS`, `LJA_LEVER_BOARDS`,
+  `LJA_ASHBY_BOARDS`, `LJA_WORKDAY_BOARDS`. No authentication, CAPTCHA, or anti-bot
+  circumvention. Requests are paced with jittered delays, pages are bounded, and
+  transient failures retry with exponential backoff honoring `Retry-After`.
+- `backend/services/job_scraper.py` — search profile from the newest candidate
+  (skills, verified skill facts, role title, or career phrases in the summary), keyword
+  scoring (title ×3, tags ×2, description ×1), 24-hour recency filter, de-duplication,
+  match percent relative to the best match in the run, CSVs named
+  `jobs_YYYY-MM-DD_Nroles.csv`, and a persistent seen-jobs registry
+  (`seen_jobs.json`, entries pruned after 30 days) guaranteeing zero listing
+  overlap between consecutive runs. Default filter: minimum 60% match.
+- `POST /api/v1/jobs/scrape` (hours, keywords, min_score, min_match_percent, location_contains) and
+  `GET /api/v1/jobs/exports`.
+- `scripts/scrape_jobs.py` CLI: `.\.venv\Scripts\python.exe scripts\scrape_jobs.py --hours 24 --min-match 60`.
+- 30 tests pass (mocked HTTP, isolated temp DBs, no network in tests).
+
+**Known limitations:**
+- Greenhouse boards expose `updated_at` only, not first-published; CSV has a
+  `date_kind` column (`posted` vs `updated`) so the date's meaning is explicit.
+- Keyword matching is lexical, not semantic (M3's matching engine will replace it).
+- Sources without a parsable date are skipped, never guessed.
+- Feeds are point-in-time: a quiet 24h window for a niche role yields few rows;
+  that is the honest state of the market in that window, not a scraper failure.
+
+**Not yet delivered (rest of M2):** persistence of jobs into SQLite, per-source
+normalization tables, dashboard UI for browsing results, scheduled runs.
 
 ---
 

@@ -1,0 +1,186 @@
+# Architecture
+
+Status: Milestone 0 implemented. Everything marked **planned** does not exist yet.
+
+## Runtime topology
+
+```text
+┌──────────────────────────────┐        ┌──────────────────────────────────┐
+│ Browser                      │        │ Local machine only               │
+│ http://127.0.0.1:5173        │        │                                  │
+│  React + Vite (TypeScript)   │        │  FastAPI  http://127.0.0.1:8000  │
+│                              │ /api/* │    ├── /api/v1/*                 │
+│  fetch('/api/v1/...')  ──────┼───────▶│    ├── services/                 │
+└──────────────────────────────┘ proxy  │    ├── providers/                │
+                                        │    ├── SQLAlchemy 2.0            │
+                                        │    │      └── SQLite data/job_app.db
+                                        │    └── LLM client (planned)      │
+                                        │             │                    │
+                                        │             ▼                    │
+                                        │  Local OpenAI-compatible server  │
+                                        │  http://127.0.0.1:1234/v1        │
+                                        └──────────────────────────────────┘
+```
+
+- The frontend dev server proxies `/api` to the backend, so the browser only talks to one origin.
+- The backend binds to `127.0.0.1` by default. Do not change this default.
+- Candidate data, resumes, generated documents, and application history never leave the machine.
+- The only planned external connections are read-only job discovery requests to public feeds/ATS endpoints. Document each one before adding it.
+
+## Component map
+
+The brief requires 14 components. Their homes:
+
+| # | Component | Location | Milestone | Status |
+|---|-----------|----------|-----------|--------|
+| 1 | Candidate Profile Service | `backend/services/candidate.py` | M1 | planned |
+| 2 | Resume Parsing Service | `backend/services/resume_parser.py` | M1 | planned |
+| 3 | Job Source Connectors | `backend/providers/` | M2 | planned |
+| 4 | Job Normalization and Deduplication | `backend/services/jobs.py` | M2 | planned |
+| 5 | Job Matching Engine | `backend/services/matching.py` | M3 | planned |
+| 6 | LLM Client | `backend/services/llm.py` | M3 | planned |
+| 7 | Resume and Cover Letter Generator | `backend/services/documents.py` | M4 | planned |
+| 8 | Screening Question Answer Generator | `backend/services/screening.py` | M4 | planned |
+| 9 | Application Workflow Manager | `backend/services/applications.py` | M5/M6 | planned |
+| 10 | Browser Automation Adapters | `backend/browser/` | M5 | planned |
+| 11 | Application Tracking Service | `backend/services/tracking.py` | M6 | planned |
+| 12 | Scheduler and Background Worker | `backend/worker/` | M7 | planned |
+| 13 | Local Dashboard | `frontend/src/` | all | shell only |
+| 14 | Audit Logging and Error Recovery | `backend/services/audit.py` | all | planned |
+
+Implemented today:
+
+- `backend/main.py` — app factory, lifespan, CORS, router mounting.
+- `backend/config/settings.py` — `LJA_*` settings, data/database path resolution.
+- `backend/database/` — declarative base, `schema_version`/`app_state` tables, engine/session factory, `init_db()`.
+- `backend/api/` — DB dependency, `/api/v1/health`, `/api/v1/meta`.
+- `frontend/` — React dashboard shell reading live health data.
+- `tests/` — smoke tests with isolated temporary SQLite databases.
+
+## Planned module layout
+
+Add files as milestones need them; do not create empty stubs for everything up front.
+
+```text
+backend/
+  api/v1/
+    health.py          implemented
+    candidates.py      M1: profile, resume upload/versioning, verified facts, answers
+    jobs.py            M2: import, list, detail, filters, discovery logs
+    matches.py         M3: rank, explain, thresholds, cache invalidation
+    documents.py       M4: generate, preview, edit, approve
+    applications.py    M5/M6: workflow, review queue, status transitions
+    worker.py          M7: start/pause/resume/stop, status, run history
+  services/
+    llm.py             OpenAI-compatible client with validated structured output
+    resume_parser.py   PDF/DOCX text extraction and normalization
+    candidate.py       verified-fact storage and profile updates
+    jobs.py            normalization, deduplication, persistence
+    matching.py        deterministic filters + LLM relevance + explanations
+    documents.py       resume/cover-letter generation with fact citation
+    screening.py       approved answers only; explicit unknowns
+    applications.py    state machine and duplicate prevention
+    tracking.py        timeline, stats, follow-ups
+    audit.py           structured activity/error log
+  providers/
+    base.py            JobProvider protocol + normalized payload types
+    manual_url.py      M2: single posting by URL (respect robots/ToS)
+    local_json.py      M2: local structured listings
+    <ats>.py           M2+: one module per permitted source
+  browser/
+    base.py            adapter interface (inspect, map, fill, validate, screenshot)
+    local_form.py      M5: local synthetic test form
+  worker/
+    queue.py           durable task queue with leases/attempts/backoff
+    runner.py          run loop, heartbeat, limits, pause/stop
+    report.py          morning report generation
+  schemas/             Pydantic request/response/LLM-output models
+```
+
+## Data model plan
+
+Current tables:
+
+- `schema_version` — one row, schema version integer.
+- `app_state` — key/value durable state used by tests and small flags.
+
+Planned tables (final names may be refined per milestone; document changes):
+
+| Milestone | Tables |
+|-----------|--------|
+| M1 | `candidates`, `resumes`, `resume_versions`, `candidate_facts`, `employment_history`, `education`, `certifications`, `skills`, `screening_answers` |
+| M2 | `jobs`, `job_sources`, `job_discovery_runs`, `job_discovery_errors` |
+| M3 | `job_matches` (scores, explanations, filter failures, cache keys) |
+| M4 | `generated_documents`, `application_packages`, `package_answers`, `package_unknowns` |
+| M5 | `application_attempts`, `form_field_mappings`, `browser_diagnostics` |
+| M6 | `application_status_events`, `follow_ups` |
+| M7 | `worker_tasks`, `worker_runs`, `worker_events`, `worker_reports` |
+
+Rules:
+
+- Verified candidate facts are stored separately from generated content. Generated text must reference fact IDs.
+- Never delete or overwrite the original resume. New uploads create new versions.
+- Job deduplication uses stable source IDs first, then normalized URLs, then identifying field tuples.
+- Match results store the profile/job content hash used to compute them; invalidate on change.
+- Application status changes go through explicit allowed transitions and are recorded as events.
+- Store timestamps as timezone-aware UTC.
+
+## API conventions
+
+- All application routes live under `/api/v1`.
+- Request/response bodies use Pydantic v2 schemas from `backend/schemas/`.
+- Route handlers stay thin: validate input, call a service, map the result.
+- Use `422` for validation, `404` for unknown records, `409` for conflicts/duplicate state transitions, `502` for upstream fetch/LLM failures.
+- Errors include a human-readable `detail`. Do not leak secrets, cookies, tokens, or full document contents.
+- The health endpoint never calls the LLM; it reports configuration only.
+
+## LLM client rules (from M3 onward)
+
+- OpenAI-compatible chat completions over HTTP to `LJA_LLM_BASE_URL`.
+- Use `httpx`; no vendor SDK.
+- Pydantic-validate every structured response. A schema failure is a normal, reported error, not a silent fallback.
+- Timeouts, one bounded retry policy, and clear diagnostics when the server is down or the model is not loaded.
+- Never log prompts containing candidate data by default.
+- Prefer deterministic logic for hard constraints, deduplication, thresholds, and anything that must be reproducible.
+- Cache LLM results keyed by model + prompt version + input hash.
+
+## Worker design notes (M7)
+
+- SQLite-backed task table with states such as `queued`, `leased`, `running`, `succeeded`, `failed`, `dead_letter`, `paused`.
+- Lease expiry + heartbeat allows recovery after a crash. Claim tasks in a transaction.
+- Bounded attempts per task with exponential backoff and a visible next-attempt time.
+- Per-source rate limits and global runtime/job-count limits.
+- Pause/stop sets a durable flag checked between tasks; in-flight steps must have timeouts.
+- One failed task never aborts the run. Record, continue, and summarize.
+- The worker may prepare and queue applications; it must never submit them.
+
+## Safety boundaries
+
+These are enforced in code, not just documentation:
+
+1. Bind to loopback; reject non-local defaults.
+2. No external candidate data. The LLM base URL must be local unless the user explicitly changes it (and docs warn).
+3. No fabrication: generated content must be traceable to verified facts; unknown information is surfaced as a question.
+4. No automatic submission. Filling and submitting are separate actions behind an explicit review screen.
+5. No CAPTCHA, login, access-control, or anti-bot circumvention. Stop and report instead.
+6. Sensitive screening answers (authorization, sponsorship, criminal history, disability, demographics, legal declarations) come only from user-approved stored answers.
+7. Never log secrets. `.env`, cookies, tokens, and uploads stay out of git.
+8. Honest status reporting: a prepared application is not a submitted application.
+
+## Testing strategy
+
+- `pytest` with `TestClient` and a temp SQLite file per test (see `tests/conftest.py`).
+- Synthetic resumes, jobs, and candidate data only.
+- A mock OpenAI-compatible server for LLM tests; test malformed/partial outputs.
+- Persistence tests reopen the database instead of relying on the same session.
+- Frontend: `npm run build` must pass for UI changes; add component tests when interactive flows appear.
+- Browser automation (M5): local synthetic form, assertions on actual field values and uploaded filename.
+- Never point tests at `data/job_app.db`.
+
+## Non-goals for the first version
+
+- Unattended application submission.
+- Multi-user accounts or remote access.
+- Scraping authenticated job boards.
+- Automated CAPTCHA solving.
+- Cloud LLM fallback.

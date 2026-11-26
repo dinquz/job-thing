@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Board · Local Job Agent</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand__icon" src="/icon.png" alt="" width="44" height="44"
+             onerror="this.style.display='none'">
+        <div>
+          <h1>Job Board</h1>
+          <p>Remote US roles · security-focused · fresh first</p>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <span class="updated" id="updated" aria-live="polite">Loading…</span>
+        <button class="btn" id="profile-open" type="button">My profile</button>
+        <button class="btn btn--primary" id="refresh" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpis" aria-label="Overview">
+        <article class="kpi">
+          <div class="kpi__label">Matching jobs</div>
+          <div class="kpi__value" id="kpi-total">—</div>
+          <div class="kpi__hint">remote US after policy filters</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__label">Fresh ≤72h</div>
+          <div class="kpi__value kpi__value--green" id="kpi-fresh">—</div>
+          <div class="kpi__hint">published in the last 3 days</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__label">Extended NVIDIA</div>
+          <div class="kpi__value" id="kpi-extended">—</div>
+          <div class="kpi__hint">72h–14d lookback</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__label">Archived</div>
+          <div class="kpi__value" id="kpi-archived">—</div>
+          <div class="kpi__hint">older than the source limit</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__label">Sources healthy</div>
+          <div class="kpi__value" id="kpi-sources">—</div>
+          <div class="kpi__hint" id="kpi-sources-hint">from the last audit report</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi__label">Last scrape</div>
+          <div class="kpi__value kpi__value--small" id="kpi-last">—</div>
+          <div class="kpi__hint" id="kpi-last-hint">audit report time</div>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="Source health">
+        <div class="panel__head">
+          <div>
+            <h2>Source health</h2>
+            <p>What the last scrape actually returned. Workday is listed first.</p>
+          </div>
+          <span class="muted" id="report-name">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="health">
+            <thead>
+              <tr>
+                <th scope="col">Source</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Discovered</th>
+                <th scope="col" class="num">Parsed</th>
+                <th scope="col" class="num">Saved</th>
+                <th scope="col" class="num">Errors</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="health-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Filters">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input id="search" type="search" placeholder="Search title, company, location, description…"
+                 autocomplete="off" aria-label="Search jobs">
+        </div>
+
+        <label class="toggle">
+          <input type="checkbox" id="freshOnly" checked>
+          <span>Fresh only</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="extendedOnly">
+          <span>Extended only</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="payOnly">
+          <span>Has pay</span>
+        </label>
+
+        <label class="select">
+          <span class="select__label">Source</span>
+          <select id="sourceFilter" aria-label="Filter by source">
+            <option value="">All</option>
+          </select>
+        </label>
+
+        <label class="select">
+          <span class="select__label">Company</span>
+          <select id="companyFilter" aria-label="Filter by company">
+            <option value="">All</option>
+          </select>
+        </label>
+
+        <label class="select">
+          <span class="select__label">Category</span>
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="">All</option>
+          </select>
+        </label>
+
+        <label class="select">
+          <span class="select__label">Age</span>
+          <select id="ageFilter" aria-label="Filter by age">
+            <option value="">Any age</option>
+            <option value="fresh">Fresh ≤72h</option>
+            <option value="extended">Extended (72h–14d)</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+
+        <label class="select">
+          <span class="select__label">Sort</span>
+          <select id="sort" aria-label="Sort jobs">
+            <option value="relevant" selected>Security first</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="company">Company A–Z</option>
+            <option value="title">Title A–Z</option>
+            <option value="pay-high">Pay: high to low</option>
+            <option value="pay-low">Pay: low to high</option>
+          </select>
+        </label>
+
+        <label class="toggle toggle--quiet">
+          <input type="checkbox" id="autoReload" checked>
+          <span>Auto-refresh 20s</span>
+        </label>
+      </section>
+
+      <div class="alert" id="board-error" role="alert" hidden></div>
+      <div class="loading" id="loading" hidden>Loading job data…</div>
+
+      <section class="board" aria-label="Jobs">
+        <div class="board__head">
+          <div>
+            <h2>Open roles</h2>
+            <p id="result-summary">—</p>
+          </div>
+          <div class="pager" id="pager" hidden>
+            <button class="btn btn--small" id="prev" type="button">Previous</button>
+            <span class="pager__label" id="page-label">Page 1</span>
+            <button class="btn btn--small" id="next" type="button">Next</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="jobs">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Pay</th>
+                <th scope="col">Remote</th>
+                <th scope="col">Age</th>
+                <th scope="col">Source</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="jobs"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty" hidden>
+          <div class="empty__title">No jobs to show</div>
+          <p class="empty__copy" id="empty-copy"></p>
+        </div>
+      </section>
+
+      <section class="panel report" id="report-panel" hidden>
+        <div class="panel__head">
+          <div>
+            <h2>Last scrape funnel</h2>
+            <p id="report-window">—</p>
+          </div>
+        </div>
+        <div class="funnel" id="funnel"></div>
+        <details class="report__details" id="report-details" hidden>
+          <summary>Errors &amp; limitations</summary>
+          <div id="report-notes"></div>
+        </details>
+      </section>
+    </main>
+
+    <div class="modal" id="apply-modal" hidden>
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+        <div class="modal__head">
+          <div>
+            <h2 id="apply-title">One-click apply</h2>
+            <p id="apply-subtitle">Filling the form from your local profile…</p>
+          </div>
+          <button class="btn btn--small" id="apply-close" type="button">Close</button>
+        </div>
+        <div class="modal__body">
+          <div class="apply-status" id="apply-status">Starting…</div>
+          <div id="apply-missing"></div>
+          <div id="apply-filled"></div>
+          <div id="apply-sensitive"></div>
+          <div id="apply-skipped"></div>
+          <a id="apply-screenshot" class="link" target="_blank" rel="noreferrer" hidden>Open screenshot</a>
+        </div>
+        <div class="modal__foot">
+          <span class="muted" id="apply-note">
+            The browser stays open. Review the filled form and submit it yourself.
+          </span>
+          <button class="btn" id="apply-close-browser" type="button" hidden>Close review browser</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="profile-modal" hidden>
+      <div class="modal__card profile-modal__card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="modal__head">
+          <div>
+            <h2 id="profile-modal-title">Edit profile</h2>
+            <p>Saved locally. Used only by the one-click form filler.</p>
+          </div>
+          <div class="profile-modal__head-actions">
+            <span class="updated" id="profile-modal-status" aria-live="polite"></span>
+            <button class="btn btn--small" id="profile-modal-close" type="button">Close</button>
+          </div>
+        </div>
+        <div class="modal__body" id="profile-modal-body">
+          <p class="muted" id="profile-modal-loading">Loading your profile…</p>
+        </div>
+        <div class="modal__foot">
+          <span class="muted">The filler never submits an application.</span>
+          <a class="btn" href="/profile" target="_blank" rel="noreferrer">Full profile page ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>
+        Remote US roles only · management and over-seniority titles hidden ·
+        <span id="hidden-summary">—</span>
+      </span>
+      <span>Links open the original employer posting in a new tab.</span>
+    </footer>
+  </div>
+
+  <script src="/profile-form.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

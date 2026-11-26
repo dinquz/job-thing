@@ -1,0 +1,92 @@
+# Decisions
+
+Short records of choices that constrain later work. Add a new entry when you change one; do not silently diverge.
+
+## D-001 — Repository location and name
+
+Project lives at `C:\code\local-job-agent`. The lost session started in `C:\Windows\System32` and never wrote files. `C:\code` is the user's projects directory. Keep the name from the original plan.
+
+## D-002 — `AGENTS.md` is the agent entry point
+
+`AGENTS.md` is the single "start here" file: read order, current state, commands, invariants, workflow. It must stay short enough to be useful and current enough to be trusted. Status details live in `docs/MILESTONES.md`.
+
+## D-003 — Preserve the original brief and session as docs
+
+`docs/PROJECT_BRIEF.md` contains the brief and all seven milestone prompts verbatim. `docs/ORIGINAL_SESSION.md` is the recovered transcript and is explicitly untrusted: its code was never written to disk or executed. Never copy code from the transcript without adapting and testing it.
+
+## D-004 — Configuration uses the `LJA_` prefix
+
+All environment variables use `LJA_` (for example `LJA_LLM_BASE_URL`) via pydantic-settings, with an optional repo-root `.env`. `.env` is gitignored; `.env.example` is committed.
+
+## D-005 — SQLite lives under `<repo>/data`
+
+Default database: `data/job_app.db`. Uploads: `data/uploads/`. Generated documents: `data/generated/`. Override with `LJA_DATABASE_URL` or `LJA_DATA_DIR`. All runtime data is gitignored. Tests always use a temp directory.
+
+## D-006 — SQLAlchemy 2.0 typed mappings, synchronous
+
+Use SQLAlchemy 2.0 `Mapped[...]`/`mapped_column` with the synchronous session API. The workload is local and small; async DB access adds complexity without benefit. FastAPI route handlers may stay `def` and run in the threadpool.
+
+## D-007 — Schema creation and migrations
+
+M0 uses `Base.metadata.create_all()` plus a `schema_version` row. Policy:
+
+- Additive table/column changes may use `create_all` during early milestones.
+- Destructive or data-transforming changes require an explicit, idempotent migration function (or Alembic if schema complexity justifies the dependency), a schema version bump, and a test.
+- Never delete user data to "fix" a schema mismatch.
+- Do not adopt Alembic preemptively; add it when the first non-additive change appears.
+
+## D-008 — App factory + lifespan for testability
+
+`create_app(settings)` accepts explicit settings and owns engine/session creation in its lifespan. Tests pass a temp SQLite path. Avoid module-level database state in new code.
+
+## D-009 — React + TypeScript + Vite, no UI framework yet
+
+Keep the dependency surface small. Plain CSS in `frontend/src/styles.css`. Add a component library only if a milestone's UI complexity genuinely requires it, and document why. TypeScript is strict; `npm run build` must pass.
+
+## D-010 — Vite proxy instead of permissive CORS
+
+The dev server proxies `/api` to `127.0.0.1:8000`. Backend CORS allows only `LJA_FRONTEND_ORIGIN`. Do not replace this with `allow_origins=["*"]`.
+
+## D-011 — Loopback-only defaults
+
+`LJA_HOST` defaults to `127.0.0.1`; the dev scripts bind to `127.0.0.1`. Do not add a public bind option without an explicit security review and a warning in the UI/docs.
+
+## D-012 — Local OpenAI-compatible LLM over plain HTTP
+
+Use `httpx` against `LJA_LLM_BASE_URL` (default `http://127.0.0.1:1234/v1`). No vendor SDK, no cloud fallback. The model identifier is configurable and may be empty; the UI must show "not configured" rather than pretending a model exists. Detect connection failures and report actionable diagnostics (server down, model not loaded, timeout, invalid JSON).
+
+## D-013 — Validate every structured model output
+
+LLM responses that feed later steps must parse into Pydantic models. Invalid/partial output is an explicit, reported failure. Deterministic logic handles hard constraints and anything that must be reproducible. Cache results by model + prompt version + input hash.
+
+## D-014 — Verified facts are separate from generated content
+
+Store candidate facts with provenance and a verified flag. Generated resumes/letters/answers reference fact IDs. Nothing model-generated becomes verified without user confirmation. Missing information becomes a question, never a guess.
+
+## D-015 — Human approval before submission; no auto-submit
+
+Filling a form and submitting it are separate actions. The first version never submits automatically. A review screen shows employer, title, destination URL, resume, answers, and materials. Status is `submitted` only with reliable evidence; otherwise `pending verification`/`failed`.
+
+## D-016 — No circumvention, no sensitive guessing
+
+No CAPTCHA, authentication, access-control, or anti-bot bypass. Sensitive screening answers (work authorization, sponsorship, criminal history, disability, demographics, legal declarations) come only from explicit user-approved answers. If a form is not understood reliably, stop and report.
+
+## D-017 — Tests never touch real data
+
+`tests/conftest.py` creates a temp SQLite database per test. Never point pytest at `data/job_app.db`. Use synthetic resumes/jobs and a mock LLM endpoint. Persistence requirements are tested by reopening the database/application.
+
+## D-018 — Windows scripts invoke npm through `cmd`
+
+This machine blocks `npm.ps1` via execution policy. Scripts use `cmd /c npm ...` and are invoked with `powershell -ExecutionPolicy Bypass -File ...`. Keep that pattern in docs.
+
+## D-019 — Local JSON is the first deterministic job source
+
+For M2, start with local JSON import and manual URL import before a live source. This makes normalization/deduplication testable without network flakiness. Add one real permitted public source after the pipeline works.
+
+## D-020 — Audit log stays local and structured
+
+Activity/error records live in SQLite (and optionally rotating local files), with timestamps, component, severity, task/run ID, and a safe message. Never log secrets, cookies, tokens, full resumes, or raw prompts containing candidate data.
+
+## D-021 — Defer optional dependencies
+
+Core install is FastAPI/SQLAlchemy/Pydantic/httpx. Resume parsing extras (`pypdf`, `python-docx`) are installed at M1; Playwright at M5. Do not add a dependency before the milestone that needs it.

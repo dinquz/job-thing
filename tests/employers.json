@@ -1,0 +1,412 @@
+{
+"excluded_employers": [
+"CrowdStrike"
+],
+"employers": [
+{
+"company": "Ashby",
+"source": "ashby",
+"board": "Ashby"
+},
+{
+"company": "1Password",
+"source": "ashby",
+"board": "1password"
+},
+{
+"company": "Angi",
+"source": "ashby",
+"board": "angi"
+},
+{
+"company": "Headway",
+"source": "ashby",
+"board": "headway"
+},
+{
+"company": "ClickHouse",
+"source": "ashby",
+"board": "clickhouse"
+},
+{
+"company": "Quora",
+"source": "ashby",
+"board": "quora"
+},
+{
+"company": "Curri",
+"source": "ashby",
+"board": "curri"
+},
+{
+"company": "Deepgram",
+"source": "ashby",
+"board": "deepgram"
+},
+{
+"company": "Runpod",
+"source": "ashby",
+"board": "runpod"
+},
+{
+"company": "Latacora",
+"source": "ashby",
+"board": "latacora"
+},
+{
+"company": "Lumos",
+"source": "ashby",
+"board": "lumos"
+},
+{
+"company": "Resend",
+"source": "ashby",
+"board": "resend"
+},
+{
+"company": "Black Forest Labs",
+"source": "ashby",
+"board": "black-forest-labs"
+},
+{
+"company": "SentiLink",
+"source": "ashby",
+"board": "sentilink"
+},
+{
+"company": "Lumin Digital",
+"source": "ashby",
+"board": "lumin-digital"
+},
+{
+"company": "Vanta",
+"source": "ashby",
+"board": "vanta"
+},
+{
+"company": "Drata",
+"source": "ashby",
+"board": "drata"
+},
+{
+"company": "LiveKit",
+"source": "ashby",
+"board": "livekit"
+},
+{
+"company": "Baseten",
+"source": "ashby",
+"board": "baseten"
+},
+{
+"company": "Perplexity",
+"source": "ashby",
+"board": "perplexity"
+},
+{
+"company": "Supabase",
+"source": "ashby",
+"board": "supabase"
+},
+{
+"company": "Vercel",
+"source": "ashby",
+"board": "vercel"
+},
+{
+"company": "Notion",
+"source": "ashby",
+"board": "notion"
+},
+{
+"company": "Replit",
+"source": "ashby",
+"board": "replit"
+},
+{
+"company": "Docker",
+"source": "ashby",
+"board": "docker"
+},
+{
+"company": "Zapier",
+"source": "ashby",
+"board": "zapier"
+},
+{
+"company": "Deel",
+"source": "ashby",
+"board": "deel"
+},
+{
+"company": "Sentry",
+"source": "ashby",
+"board": "sentry"
+},
+{
+"company": "Cohere",
+"source": "ashby",
+"board": "cohere"
+},
+{
+"company": "Harvey",
+"source": "ashby",
+"board": "harvey"
+},
+{
+"company": "OpenAI",
+"source": "ashby",
+"board": "openai"
+},
+{
+"company": "Modal",
+"source": "ashby",
+"board": "modal"
+},
+{
+"company": "Crusoe",
+"source": "ashby",
+"board": "crusoe"
+},
+{
+"company": "Ramp",
+"source": "ashby",
+"board": "ramp"
+},
+{
+"company": "Rain",
+"source": "ashby",
+"board": "rain"
+},
+{
+"company": "E2B",
+"source": "ashby",
+"board": "e2b"
+},
+{
+"company": "Exa",
+"source": "ashby",
+"board": "exa"
+},
+{
+"company": "Allium",
+"source": "ashby",
+"board": "allium"
+},
+{
+"company": "Sardine",
+"source": "ashby",
+"board": "sardine"
+},
+{
+"company": "Doppel",
+"source": "ashby",
+"board": "doppel"
+},
+{
+"company": "Semgrep",
+"source": "ashby",
+"board": "semgrep"
+},
+{
+"company": "Socket",
+"source": "ashby",
+"board": "socket"
+},
+{
+"company": "AIOS",
+"source": "ashby",
+"board": "aios"
+},
+{
+"company": "LiteLLM",
+"source": "ashby",
+"board": "litellm"
+},
+{
+"company": "Cloudflare",
+"source": "greenhouse",
+"board": "cloudflare"
+},
+{
+"company": "Okta",
+"source": "greenhouse",
+"board": "okta"
+},
+{
+"company": "Huntress",
+"source": "greenhouse",
+"board": "huntress"
+},
+{
+"company": "Tenable",
+"source": "greenhouse",
+"board": "tenableinc"
+},
+{
+"company": "Chainguard",
+"source": "greenhouse",
+"board": "chainguard"
+},
+{
+"company": "Coinbase",
+"source": "greenhouse",
+"board": "coinbase"
+},
+{
+"company": "Affirm",
+"source": "greenhouse",
+"board": "affirm"
+},
+{
+"company": "Databricks",
+"source": "greenhouse",
+"board": "databricks"
+},
+{
+"company": "Zscaler",
+"source": "greenhouse",
+"board": "zscaler"
+},
+{
+"company": "Oura",
+"source": "greenhouse",
+"board": "oura"
+},
+{
+"company": "Datadog",
+"source": "greenhouse",
+"board": "datadog"
+},
+{
+"company": "PagerDuty",
+"source": "greenhouse",
+"board": "pagerduty"
+},
+{
+"company": "MongoDB",
+"source": "greenhouse",
+"board": "mongodb"
+},
+{
+"company": "Stripe",
+"source": "greenhouse",
+"board": "stripe"
+},
+{
+"company": "Reddit",
+"source": "greenhouse",
+"board": "reddit"
+},
+{
+"company": "Discord",
+"source": "greenhouse",
+"board": "discord"
+},
+{
+"company": "Elastic",
+"source": "greenhouse",
+"board": "elastic"
+},
+{
+"company": "Fivetran",
+"source": "greenhouse",
+"board": "fivetran"
+},
+{
+"company": "Lyft",
+"source": "greenhouse",
+"board": "lyft"
+},
+{
+"company": "Airbnb",
+"source": "greenhouse",
+"board": "airbnb"
+},
+{
+"company": "Twilio",
+"source": "greenhouse",
+"board": "twilio"
+},
+{
+"company": "Instacart",
+"source": "greenhouse",
+"board": "instacart"
+},
+{
+"company": "Robinhood",
+"source": "greenhouse",
+"board": "robinhood"
+},
+{
+"company": "Samsara",
+"source": "greenhouse",
+"board": "samsara"
+},
+{
+"company": "LaunchDarkly",
+"source": "greenhouse",
+"board": "launchdarkly"
+},
+{
+"company": "Liftoff",
+"source": "greenhouse",
+"board": "liftoff"
+},
+{
+"company": "WeightWatchers",
+"source": "greenhouse",
+"board": "ww"
+},
+{
+"company": "PrizePicks",
+"source": "greenhouse",
+"board": "prizepicks"
+},
+{
+"company": "CoreWeave",
+"source": "greenhouse",
+"board": "coreweave"
+},
+{
+"company": "Buildkite",
+"source": "greenhouse",
+"board": "buildkite"
+},
+{
+"company": "Webflow",
+"source": "greenhouse",
+"board": "webflow"
+},
+{
+"company": "Braze",
+"source": "greenhouse",
+"board": "braze"
+},
+{
+"company": "Ripple",
+"source": "greenhouse",
+"board": "ripple"
+},
+{
+"company": "Pinterest",
+"source": "greenhouse",
+"board": "pinterest"
+},
+{
+"company": "GitLab",
+"source": "greenhouse",
+"board": "gitlab"
+},
+{
+"company": "Dropbox",
+"source": "greenhouse",
+"board": "dropbox"
+},
+{
+"company": "DoorDash",
+"source": "greenhouse",
+"board": "doordashusa"
+}
+]
+}
