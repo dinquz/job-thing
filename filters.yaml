@@ -1,0 +1,83 @@
+# Title filters applied to fetched ATS postings.
+#
+# Matching is case-insensitive substring matching.  Prefix a term with "re:"
+# to use a regular expression instead.  An empty include_titles list keeps
+# every posting.
+#
+# These defaults mirror the security-focused policy already used by
+# backend/services/search_policy.py and scripts/fresh_remote_search.py, with
+# adjacent platform/engineering roles included so the store is useful beyond
+# a single narrow title set.  Edit freely.
+
+include_titles:
+  - security
+  - cybersecurity
+  - infosec
+  - appsec
+  - application security
+  - cloud security
+  - product security
+  - information security
+  - soc analyst
+  - security operations
+  - siem
+  - threat
+  - vulnerability
+  - incident response
+  - detection engineering
+  - penetration
+  - red team
+  - blue team
+  - purple team
+  - offensive security
+  - devsecops
+  - secure code
+  - identity
+  - iam
+  - grc
+  - governance risk
+  - compliance
+  - privacy engineer
+  - site reliability
+  - sre
+  - platform engineer
+  - infrastructure engineer
+  - devops
+  - software engineer
+  - backend engineer
+  - data engineer
+  - machine learning engineer
+  - ml engineer
+
+exclude_titles:
+  - manager
+  - director
+  - head of
+  - vp
+  - vice president
+  - staff
+  - principal
+  - distinguished
+  - chief
+  - ciso
+  - cto
+  - ceo
+  - coo
+  - cfo
+  - president
+  - supervisor
+  - intern
+  - internship
+  - apprentice
+  - sales
+  - account executive
+  - recruiter
+  - talent acquisition
+
+exclude_locations: []
+
+remote_only: false
+
+# null means keep every publication age.  Set a number of days to drop older
+# postings; rows with no verifiable date are never guessed.
+max_age_days: null

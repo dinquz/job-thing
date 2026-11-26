@@ -123,6 +123,18 @@ class Settings(BaseSettings):
         "intel@intel.wd1.myworkdayjobs.com/External"
     )
 
+    # ATS ingestion (jobpuller).  Raw responses are cached for six hours by
+    # default; --no-cache bypasses the cache for a run.
+    ats_cache_dir: Path | None = None
+    ats_cache_ttl_hours: float = Field(default=6.0, ge=0)
+    ats_out_dir: Path = PROJECT_ROOT / "out"
+    ats_companies_path: Path = PROJECT_ROOT / "companies.yaml"
+    ats_filters_path: Path = PROJECT_ROOT / "filters.yaml"
+    ats_timeout_seconds: float = Field(default=20.0, gt=0)
+    ats_max_retries: int = Field(default=3, ge=1, le=10)
+    ats_min_interval_seconds: float = Field(default=1.0, ge=0)
+    ats_user_agent: str = "jobpuller/0.1 (+https://github.com/dinquz/job-thing)"
+
     @property
     def resolved_data_dir(self) -> Path:
         """Return the data directory as an absolute path."""
@@ -171,6 +183,32 @@ class Settings(BaseSettings):
     def title_exclude_list(self) -> set[str]:
         """Parsed set of title words marking roles to exclude."""
         return {w.strip().lower() for w in self.title_exclude_words.split(",") if w.strip()}
+
+    @property
+    def resolved_ats_cache_dir(self) -> Path:
+        """Directory holding raw ATS response caches."""
+        path = self.ats_cache_dir or (self.resolved_data_dir / "cache" / "ats")
+        path = path.expanduser()
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+        return path.resolve()
+
+    @property
+    def resolved_ats_out_dir(self) -> Path:
+        path = self.ats_out_dir.expanduser()
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+        return path.resolve()
+
+    @property
+    def resolved_companies_path(self) -> Path:
+        path = self.ats_companies_path.expanduser()
+        return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
+
+    @property
+    def resolved_filters_path(self) -> Path:
+        path = self.ats_filters_path.expanduser()
+        return path if path.is_absolute() else (PROJECT_ROOT / path).resolve()
 
     @property
     def relevance_mode_normalized(self) -> str:

@@ -38,6 +38,9 @@ tests/results/
 .vite/
 vite_output.txt
 
+# ATS sync output (raw JSONL and caches); RUN_REPORT.md is committed
+out/
+
 # OS / editor
 .DS_Store
 Thumbs.db

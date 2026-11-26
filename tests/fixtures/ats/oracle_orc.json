@@ -1,0 +1,522 @@
+{
+  "items": [
+    {
+      "SearchId": 1,
+      "Keyword": null,
+      "CorrectedKeyword": null,
+      "UseExactKeywordFlag": false,
+      "SuggestedKeyword": null,
+      "ExecuteSpellCheckFlag": true,
+      "Location": null,
+      "LocationId": null,
+      "Radius": 0,
+      "RadiusUnit": "MI",
+      "SelectedTitlesFacet": null,
+      "SelectedCategoriesFacet": null,
+      "SelectedPostingDatesFacet": null,
+      "SelectedLocationsFacet": null,
+      "LastSelectedFacet": null,
+      "Facets": "TITLES;LOCATIONS;LOCATION_LEVEL1;LOCATION_LEVEL2;LOCATION_LEVEL3;CATEGORIES;POSTING_DATES;WORK_LOCATIONS;FLEX_FIELDS;ORGANIZATIONS;WORKPLACE_TYPES",
+      "Offset": 0,
+      "Limit": 2,
+      "SortBy": "RELEVANCY",
+      "TotalJobsCount": 2883,
+      "Latitude": null,
+      "Longitude": null,
+      "SiteNumber": "CX_1001",
+      "JobFamilyId": null,
+      "PostingStartDate": null,
+      "PostingEndDate": null,
+      "SelectedWorkLocationsFacet": null,
+      "RequisitionId": null,
+      "CandidateNumber": null,
+      "WorkLocationZipCode": null,
+      "WorkLocationCountryCode": null,
+      "SelectedFlexFieldsFacets": null,
+      "OrganizationId": null,
+      "SelectedOrganizationsFacet": null,
+      "UserTargetFacetName": null,
+      "UserTargetFacetInputTerm": null,
+      "HotJobFlag": null,
+      "WorkplaceType": null,
+      "SelectedWorkplaceTypesFacet": null,
+      "BotQRShortCode": null,
+      "requisitionList": [
+        {
+          "Id": "341404",
+          "Title": "Lead Principal Platform Software Engineer",
+          "PostedDate": "2026-11-23",
+          "PostingEndDate": null,
+          "Language": "US",
+          "PrimaryLocationCountry": "US",
+          "GeographyId": 100000579041779,
+          "HotJobFlag": true,
+          "WorkplaceTypeCode": null,
+          "JobFamily": null,
+          "JobFunction": null,
+          "WorkerType": null,
+          "ContractType": null,
+          "ManagerLevel": null,
+          "JobSchedule": null,
+          "JobShift": null,
+          "JobType": null,
+          "StudyLevel": null,
+          "DomesticTravelRequired": null,
+          "InternationalTravelRequired": null,
+          "WorkDurationYears": null,
+          "WorkDurationMonths": null,
+          "WorkHours": null,
+          "WorkDays": null,
+          "LegalEmployer": null,
+          "BusinessUnit": null,
+          "Department": null,
+          "Organization": null,
+          "BusinessUnitId": 300001096431127,
+          "LegalEmployerId": 300000000482027,
+          "OrganizationId": 300001902541887,
+          "MediaThumbURL": "https://img.youtube.com/vi/BV0GMCITXg4/hqdefault.jpg",
+          "ShortDescriptionStr": "Oracle Cloud Infrastructure (OCI) is building a new generation of cloud infrastructure for autonomous and intelligent robotics.\n",
+          "PrimaryLocation": "Santa Clara, CA, United States",
+          "Distance": 15,
+          "TrendingFlag": false,
+          "BeFirstToApplyFlag": false,
+          "Relevancy": 15,
+          "WorkplaceType": "",
+          "ExternalQualificationsStr": null,
+          "ExternalResponsibilitiesStr": null,
+          "secondaryLocations": [
+            {
+              "RequisitionLocationId": 302968139488757,
+              "GeographyNodeId": 100879842726806,
+              "GeographyId": 100000000731910,
+              "Name": "Seattle, WA, United States",
+              "CountryCode": "US",
+              "Latitude": 47.60357,
+              "Longitude": -122.32945
+            }
+          ]
+        },
+        {
+          "Id": "342909",
+          "Title": "Senior Manager, Core Infrastructure Engineering",
+          "PostedDate": "2026-11-24",
+          "PostingEndDate": null,
+          "Language": "US",
+          "PrimaryLocationCountry": "US",
+          "GeographyId": 100000000726870,
+          "HotJobFlag": true,
+          "WorkplaceTypeCode": null,
+          "JobFamily": null,
+          "JobFunction": null,
+          "WorkerType": null,
+          "ContractType": null,
+          "ManagerLevel": null,
+          "JobSchedule": null,
+          "JobShift": null,
+          "JobType": null,
+          "StudyLevel": null,
+          "DomesticTravelRequired": null,
+          "InternationalTravelRequired": null,
+          "WorkDurationYears": null,
+          "WorkDurationMonths": null,
+          "WorkHours": null,
+          "WorkDays": null,
+          "LegalEmployer": null,
+          "BusinessUnit": null,
+          "Department": null,
+          "Organization": null,
+          "BusinessUnitId": 300001096431127,
+          "LegalEmployerId": 300000000482027,
+          "OrganizationId": 300001902541887,
+          "MediaThumbURL": "https://img.youtube.com/vi/BV0GMCITXg4/hqdefault.jpg",
+          "ShortDescriptionStr": "Manages team delivering scalable distributed systems and components on a 2–4 quarter horizon.",
+          "PrimaryLocation": "Nashville, TN, United States",
+          "Distance": 15,
+          "TrendingFlag": true,
+          "BeFirstToApplyFlag": false,
+          "Relevancy": 15,
+          "WorkplaceType": "",
+          "ExternalQualificationsStr": null,
+          "ExternalResponsibilitiesStr": null,
+          "secondaryLocations": [
+            {
+              "RequisitionLocationId": 302969627625794,
+              "GeographyNodeId": 100879842726355,
+              "GeographyId": 300000000149325,
+              "Name": "United States",
+              "CountryCode": "US",
+              "Latitude": 39.82844,
+              "Longitude": -98.57939
+            }
+          ]
+        }
+      ],
+      "categoriesFacet": [
+        {
+          "Id": 302958497961752,
+          "Name": "Product and Research",
+          "TotalCount": 1282
+        },
+        {
+          "Id": 300000001917338,
+          "Name": "Consulting",
+          "TotalCount": 308
+        },
+        {
+          "Id": 302958497961746,
+          "Name": "Technology Operations",
+          "TotalCount": 305
+        },
+        {
+          "Id": 302958537548247,
+          "Name": "Services and Support",
+          "TotalCount": 192
+        },
+        {
+          "Id": 300000001917336,
+          "Name": "Business practice and Operations",
+          "TotalCount": 188
+        },
+        {
+          "Id": 300000001917358,
+          "Name": "Sales",
+          "TotalCount": 148
+        },
+        {
+          "Id": 300000001917356,
+          "Name": "Product Development",
+          "TotalCount": 87
+        },
+        {
+          "Id": 300000001917350,
+          "Name": "Manufacturing and Distribution",
+          "TotalCount": 86
+        },
+        {
+          "Id": 300000001917354,
+          "Name": "Pre Sales",
+          "TotalCount": 74
+        },
+        {
+          "Id": 300000001917342,
+          "Name": "Finance",
+          "TotalCount": 60
+        },
+        {
+          "Id": 300000001559315,
+          "Name": "All Roles",
+          "TotalCount": 44
+        },
+        {
+          "Id": 300000001917352,
+          "Name": "Marketing",
+          "TotalCount": 27
+        },
+        {
+          "Id": 300000001917346,
+          "Name": "Information Technology",
+          "TotalCount": 21
+        },
+        {
+          "Id": 300000001917340,
+          "Name": "Facilities",
+          "TotalCount": 18
+        },
+        {
+          "Id": 300000001917360,
+          "Name": "Support",
+          "TotalCount": 15
+        },
+        {
+          "Id": 300000001559313,
+          "Name": "General Administration/Secretarial",
+          "TotalCount": 9
+        },
+        {
+          "Id": 300000001917362,
+          "Name": "Training",
+          "TotalCount": 9
+        },
+        {
+          "Id": 300000001917344,
+          "Name": "Human Resources",
+          "TotalCount": 8
+        }
+      ],
+      "locationsFacet": [
+        {
+          "Id": 300000000149325,
+          "Name": "United States",
+          "TotalCount": 2140
+        },
+        {
+          "Id": 100000000686062,
+          "Name": "TN, United States",
+          "TotalCount": 927
+        },
+        {
+          "Id": 100000000726870,
+          "Name": "Nashville, TN, United States",
+          "TotalCount": 924
+        },
+        {
+          "Id": 300000000106947,
+          "Name": "India",
+          "TotalCount": 371
+        },
+        {
+          "Id": 100000000686063,
+          "Name": "TX, United States",
+          "TotalCount": 333
+        },
+        {
+          "Id": 300001842984480,
+          "Name": "KARNATAKA, India",
+          "TotalCount": 255
+        },
+        {
+          "Id": 300001842985425,
+          "Name": "BENGALURU, KARNATAKA, India",
+          "TotalCount": 254
+        },
+        {
+          "Id": 100000579040474,
+          "Name": "CA, United States",
+          "TotalCount": 231
+        },
+        {
+          "Id": 100000000686067,
+          "Name": "WA, United States",
+          "TotalCount": 212
+        },
+        {
+          "Id": 100000000731910,
+          "Name": "Seattle, WA, United States",
+          "TotalCount": 210
+        },
+        {
+          "Id": 100000000729618,
+          "Name": "Austin, TX, United States",
+          "TotalCount": 198
+        },
+        {
+          "Id": 100000579041779,
+          "Name": "Santa Clara, CA, United States",
+          "TotalCount": 152
+        },
+        {
+          "Id": 100000000686066,
+          "Name": "VA, United States",
+          "TotalCount": 136
+        },
+        {
+          "Id": 100000000729409,
+          "Name": "Abilene, TX, United States",
+          "TotalCount": 93
+        },
+        {
+          "Id": 100000000730814,
+          "Name": "Reston, VA, United States",
+          "TotalCount": 80
+        },
+        {
+          "Id": 100000579041727,
+          "Name": "Redwood City, CA, United States",
+          "TotalCount": 50
+        },
+        {
+          "Id": 100000000686041,
+          "Name": "MA, United States",
+          "TotalCount": 49
+        },
+        {
+          "Id": 100000000686042,
+          "Name": "MI, United States",
+          "TotalCount": 48
+        }
+      ],
+      "postingDatesFacet": [
+        {
+          "Id": 7,
+          "Name": "Less than 7 days",
+          "TotalCount": 289
+        },
+        {
+          "Id": 30,
+          "Name": "Less than 30 days",
+          "TotalCount": 1311
+        },
+        {
+          "Id": 31,
+          "Name": "Greater than 30 days",
+          "TotalCount": 1572
+        }
+      ],
+      "titlesFacet": [
+        {
+          "Id": "SWE",
+          "Name": "Software Engineering",
+          "TotalCount": 844
+        },
+        {
+          "Id": "DCOPS",
+          "Name": "Data Center Operations",
+          "TotalCount": 264
+        },
+        {
+          "Id": "CONS-IMPDEL",
+          "Name": "CONS-IMPDEL",
+          "TotalCount": 258
+        },
+        {
+          "Id": "BUSPRAC-BUSPRAC",
+          "Name": "BUSPRAC-BUSPRAC",
+          "TotalCount": 188
+        },
+        {
+          "Id": "ENGSERV",
+          "Name": "Engineering Services",
+          "TotalCount": 151
+        },
+        {
+          "Id": "TECHSUPPORT",
+          "Name": "Technical Support",
+          "TotalCount": 138
+        },
+        {
+          "Id": "MANUDIST-MANUENG",
+          "Name": "MANUDIST-MANUENG",
+          "TotalCount": 85
+        },
+        {
+          "Id": "HWENG",
+          "Name": "Hardware Engineering",
+          "TotalCount": 69
+        },
+        {
+          "Id": "TPM",
+          "Name": "Technical Program Management",
+          "TotalCount": 69
+        },
+        {
+          "Id": "PRODEV-SWENG",
+          "Name": "PRODEV-SWENG",
+          "TotalCount": 64
+        },
+        {
+          "Id": "SALES-TELESALES",
+          "Name": "SALES-TELESALES",
+          "TotalCount": 63
+        },
+        {
+          "Id": "PRODMGMT",
+          "Name": "Product Management",
+          "TotalCount": 57
+        },
+        {
+          "Id": "CUSTMGMT",
+          "Name": "Customer Account Management",
+          "TotalCount": 54
+        },
+        {
+          "Id": "SALES-SPECPROD",
+          "Name": "SALES-SPECPROD",
+          "TotalCount": 49
+        },
+        {
+          "Id": "CONS-PROJMAN",
+          "Name": "CONS-PROJMAN",
+          "TotalCount": 47
+        },
+        {
+          "Id": "PRESALES-PRODTECH",
+          "Name": "PRESALES-PRODTECH",
+          "TotalCount": 47
+        },
+        {
+          "Id": "ALLROLES-ALLSPECAEA",
+          "Name": "ALLROLES-ALLSPECAEA",
+          "TotalCount": 44
+        },
+        {
+          "Id": "PRODSYS",
+          "Name": "Production System Administration",
+          "TotalCount": 33
+        }
+      ],
+      "workLocationsFacet": [],
+      "flexFieldsFacet": [
+        {
+          "Name": "AttributeChar29",
+          "Label": "Role"
+        },
+        {
+          "Name": "AttributeChar4",
+          "Label": "Job Type"
+        },
+        {
+          "Name": "AttributeChar13",
+          "Label": "Experience Level"
+        },
+        {
+          "Name": "AttributeChar15",
+          "Label": "Line of Business"
+        },
+        {
+          "Name": "AttributeChar6",
+          "Label": "Years"
+        },
+        {
+          "Name": "AttributeChar12",
+          "Label": "Applicants"
+        },
+        {
+          "Name": "AttributeChar16",
+          "Label": "Tag"
+        },
+        {
+          "Name": "AttributeChar14",
+          "Label": "Tag2"
+        }
+      ],
+      "organizationsFacet": [
+        {
+          "Id": 300001902541887,
+          "Name": "CLBPTS - All Lines of Business",
+          "TotalCount": 2883
+        }
+      ],
+      "workplaceTypesFacet": [
+        {
+          "Id": "ORA_ON_SITE",
+          "Name": "On-site",
+          "TotalCount": 2883
+        }
+      ]
+    }
+  ],
+  "count": 1,
+  "hasMore": false,
+  "limit": 200,
+  "offset": 0,
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions",
+      "name": "recruitingCEJobRequisitions",
+      "kind": "collection"
+    },
+    {
+      "rel": "action",
+      "href": "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionsLocationCoordinates",
+      "name": "getRequisitionsLocationCoordinates",
+      "kind": "other"
+    },
+    {
+      "rel": "action",
+      "href": "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionDetailsForMap",
+      "name": "getRequisitionDetailsForMap",
+      "kind": "other"
+    }
+  ]
+}

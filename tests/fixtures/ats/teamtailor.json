@@ -1,0 +1,48 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Storytel",
+  "home_page_url": "https://storytel.teamtailor.com/jobs",
+  "feed_url": "https://storytel.teamtailor.com/jobs.json",
+  "items": [
+    {
+      "id": "f4001d14-ae73-46c4-b581-7754a3162c45",
+      "title": "Senior Data Engineer",
+      "url": "https://storytel.teamtailor.com/jobs/8708032-senior-data-engineer",
+      "date_published": "2026-11-12T09:26:37+01:00",
+      "content_html": "<p><span>Stories have the power to make the ordinary extraordinary. They help us think bigger, see beyond ourselves, and deepen our connection with others.</span></p><p><span>As one of the world’s leading audiobook and e-book streaming platforms, Storytel brings unlimited listening to millions of users across 25 markets. We’re at the forefront of digital storytelling, driven by a vision to make the world a more empathetic and creative place.</span></p><p><span><strong>Ready for your next chapter? We are now on the lookout for a platform-focused Senior Data Engineer to join the team in Stockholm.</strong></span></p><h2><span>About the Team</span></h2><p><span>The Data Engineering team makes data something Storytel can rely on without thinking about it. We cover the full data lifecycle, from ingestion to delivery, and work side by side with analytics engineers, software engineers, analysts and data scientists.</span></p><p><span>Our platform runs on Google Cloud, with BigQuery, Terraform, Airflow, Airbyte, Python and GitHub Actions at its core. dbt and Looker are what the platform serves: our analytics engineers build their models and dashboards on top of it. We keep our skills sharp with regular lab days.</span></p><h2><span>About the Role</span></h2><p><span>Your goal is a reliable, self-service data platform that the whole organisation can use without thinking about it. This is not a role where you build every pipeline on request. You build the platform, so that others can spend their time on the data instead of the plumbing. You treat it as a product, and the rest of the data organisation are your users.</span></p><p><span>As a senior member of the team, you own the platform decisions: how data is ingested, how the platform is built and deployed, and how it stays reliable and secure. You are also the technical partner who helps colleagues get the most out of it.</span></p><h3><span>What you will do:</span></h3><ul><li><p><span>Own how data enters the platform from our own services and third-party sources. You build reusable, observable ingestion, so adding a new source is configuration, not a project.</span></p></li><li><p><span>Make sure producers and consumers agree on what data looks like before it arrives, so breaking changes are caught early.</span></p></li><li><p><span>Build and run the platform as code, with automated deployment, environments and CI/CD, including the infrastructure behind our transformation and BI layers.</span></p></li><li><p><sp",
+      "_jobposting": {
+        "@context": "http://schema.org/",
+        "@type": "JobPosting",
+        "title": "Senior Data Engineer",
+        "description": "<p><span>Stories have the power to make the ordinary extraordinary. They help us think bigger, see beyond ourselves, and deepen our connection with others.</span></p><p><span>As one of the world’s leading audiobook and e-book streaming platforms, Storytel brings unlimited listening to millions of users across 25 markets. We’re at the forefront of digital storytelling, driven by a vision to make the world a more empathetic and creative place.</span></p><p><span><strong>Ready for your next chapter? We are now on the lookout for a platform-focused Senior Data Engineer to join the team in Stockholm.</strong></span></p><h2><span>About the Team</span></h2><p><span>The Data Engineering team makes data something Storytel can rely on without thinking about it. We cover the full data lifecycle, from ingestion to delivery, and work side by side with analytics engineers, software engineers, analysts and data scientists.</span></p><p><span>Our platform runs on Google Cloud, with BigQuery, Terraform, Airflow, Airbyte, Python and GitHub Actions at its core. dbt and Looker are what the platform serves: our analytics engineers build their models and dashboards on top of it. We keep our skills sharp with regular lab days.</span></p><h2><span>About the Role</span></h2><p><span>Your goal is a reliable, self-service data platform that the whole organisation can use without thinking about it. This is not a role where you build every pipeline on request. You build the platform, so that others can spend their time on the data instead of the plumbing. You treat it as a product, and the rest of the data organisation are your users.</span></p><p><span>As a senior member of the team, you own the platform decisions: how data is ingested, how the platform is built and deployed, and how it stays reliable and secure. You are also the technical partner who helps colleagues get the most out of it.</span></p><h3><span>What you will do:</span></h3><ul><li><p><span>Own how data enters the platform from our own services and third-party sources. You build reusable, observable ingestion, so adding a new source is configuration, not a project.</span></p></li><li><p><span>Make sure producers and consumers agree on what data looks like before it arrives, so breaking changes are caught early.</span></p></li><li><p><span>Build and run the platform as code, with automated deployment, environments and CI/CD, including the infrastructure behind our transformation and BI layers.</span></p></li><li><p><span>Run the orchestration layer and own monitoring and alerting, so failures are fixed before the business notices.</span></p></li><li><p><span>Provide the tooling that makes secure, privacy-compliant, well-governed and cost-efficient data the default. Analytics engineers define the tests and standards, and you provide the capabilities they use.</span></p></li><li><p><span>Build the templates, tooling and automation that let colleagues ship data and reports safely without being infrastructure experts.</span></p></li></ul><h2><span>About You</span></h2><p><span>You have built and run production data infrastructure and enjoy making it dependable for other people. You think in capabilities, not one-off solutions: when a problem comes up twice, you make sure it can’t come up a third time.</span></p><h3><span>You have:</span></h3><ul><li><p><span>Solid experience working in Data Engineering in a modern tech company.</span></p></li><li><p><span>Hands-on experience building and operating cloud data infrastructure, including data warehousing (GCP and BigQuery preferred, AWS or Azure is fine).</span></p></li><li><p><span>Experience delivering infrastructure as code (Terraform) and CI/CD (for example GitHub Actions).</span></p></li><li><p><span>Experience running orchestration (for example Airflow) and designing data flows that are reliable, observable and recoverable.</span></p></li><li><p><span>Experience with batch data ingestion.</span></p></li><li><p>AI fluency.</p></li><li><p><span>Clear communication: you can explain complex technical solutions to non-technical colleagues and adapt to your audience.</span></p></li></ul><h3><span>Bonus experience:</span></h3><ul><li><p><span>Streaming data ingestion</span></p></li><li><p><span>Data contracts</span></p></li><li><p><span>Docker and Kubernetes</span></p></li><li><p><span>Familiarity with dbt, Looker and Airbyte</span></p></li><li><p><span>Metadata and data discovery tooling</span></p></li></ul><h2><span>Join a world of stories</span></h2><p><span>At Storytel, we’re a team of creative story lovers who thrive on collaboration and new ideas. Our workplace is friendly, dynamic, and full of opportunities to experiment and make an impact. We believe in trust, flat hierarchies, and empowering you to grow with us.</span></p><p><span><strong>Does this sound like your next story? Simply fill out the application form and share your CV or LinkedIn profile – no cover letter needed. Answer a few questions, and you’re all set.</strong></span></p>",
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Storytel",
+          "value": "8708032"
+        },
+        "datePosted": "2026-11-12T09:26:37+01:00",
+        "employmentType": "FULL_TIME",
+        "directApply": true,
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Storytel",
+          "sameAs": "https://jobs.storytel.com",
+          "logo": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/c06f25a2-62f1-42ee-8942-975499d0166e/original.png"
+        },
+        "jobLocation": [
+          {
+            "@type": "Place",
+            "address": {
+              "streetAddress": "Tryckerigatan 4",
+              "addressLocality": "Stockholm",
+              "postalCode": "111 28",
+              "addressCountry": "SE",
+              "addressRegion": null,
+              "@type": "PostalAddress"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

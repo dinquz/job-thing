@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "totalCount": 50
+  },
+  "result": [
+    {
+      "id": "11",
+      "jobOpeningName": "Driller's Assistant (Assistant Field Operator)",
+      "departmentId": "18567",
+      "departmentLabel": "Production, Works and Project Management",
+      "employmentStatusLabel": "Full-Time Indefinite",
+      "employmentType": null,
+      "location": {
+        "city": "Salt Lake City",
+        "state": "Utah"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "0"
+    },
+    {
+      "id": "24",
+      "jobOpeningName": "Sonic Driller",
+      "departmentId": "18567",
+      "departmentLabel": "Production, Works and Project Management",
+      "employmentStatusLabel": "Full-Time Indefinite",
+      "employmentType": null,
+      "location": {
+        "city": "Salt Lake City",
+        "state": "Utah"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "0"
+    }
+  ]
+}

@@ -6,9 +6,10 @@ This repository was reconstructed from a lost chat session. The original project
 
 ## Status
 
-**Milestone 0 scaffold is implemented.** Milestone 1 (resume ingestion and verified candidate profile) is next.
-
-See [`docs/MILESTONES.md`](docs/MILESTONES.md) for the authoritative status and acceptance criteria.
+Milestones M0, M2 (core scraper), M4, and M5 are implemented. The ATS ingestion
+pipeline (`sync` / `discover` / `report`) is also available. See
+[`docs/MILESTONES.md`](docs/MILESTONES.md) for the authoritative status and
+acceptance criteria.
 
 ## Requirements
 
@@ -60,6 +61,24 @@ powershell -ExecutionPolicy Bypass -File .\scripts\dev-frontend.ps1
 - Frontend: http://127.0.0.1:5173
 
 The frontend proxies `/api/*` to the backend, so no CORS workaround is needed in development.
+
+### ATS ingestion CLI
+
+The additive `jobpuller` entry point fetches public ATS boards into the
+normalized `jobs` table, writes per-run JSONL under `out/`, and produces
+`RUN_REPORT.md`:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.cli sync --all
+.\.venv\Scripts\python.exe -m backend.cli sync --company gitlab --no-cache
+.\.venv\Scripts\python.exe -m backend.cli discover https://boards.greenhouse.io/gitlab --company GitLab
+.\.venv\Scripts\python.exe -m backend.cli report
+```
+
+Configure watched boards in `companies.yaml` and title filters in
+`filters.yaml`. Raw responses are cached for six hours under
+`data/cache/ats/`; `--no-cache` bypasses the cache. The existing scraper
+scripts are unchanged.
 
 ### Job board (every result, one page)
 

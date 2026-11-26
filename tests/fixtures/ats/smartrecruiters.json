@@ -1,0 +1,169 @@
+{
+  "offset": 0,
+  "limit": 2,
+  "totalFound": 58,
+  "content": [
+    {
+      "id": "744000163856804",
+      "name": "Particle Detector Production Physicist (EP-NU-2026-184-GRAP)",
+      "uuid": "49f7c7fd-b8e8-408b-a039-de208607026c",
+      "jobAdId": "b18a8908-0e11-4a50-a255-57248fd85a1b",
+      "defaultJobAd": true,
+      "refNumber": "EP-NU-2026-184-GRAP",
+      "company": {
+        "identifier": "CERN",
+        "name": "CERN"
+      },
+      "releasedDate": "2026-11-26T11:47:55.293Z",
+      "location": {
+        "city": "Geneva",
+        "region": "GENEVA",
+        "country": "ch",
+        "remote": false,
+        "hybrid": true,
+        "fullLocation": "Geneva, GENEVA, Switzerland"
+      },
+      "industry": {
+        "id": "research",
+        "label": "Research"
+      },
+      "department": {
+        "id": "934293",
+        "label": "EP"
+      },
+      "function": {
+        "id": "research",
+        "label": "Research"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "entry_level",
+        "label": "Entry Level"
+      },
+      "customField": [
+        {
+          "fieldId": "58b94d73e4b06b39d0c83927",
+          "fieldLabel": "Department",
+          "valueId": "934293",
+          "valueLabel": "EP"
+        },
+        {
+          "fieldId": "581b3d7ae4b07094e608f782",
+          "fieldLabel": "Programme",
+          "valueId": "65db3a94-dbe8-4718-8667-3f121f69a96f",
+          "valueLabel": "Experienced Project Graduates"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ch",
+          "valueLabel": "Switzerland"
+        },
+        {
+          "fieldId": "581b4266e4b0ed6469a2d50c",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "CERN"
+        },
+        {
+          "fieldId": "58930f96e4b04f807e6ee8f9",
+          "fieldLabel": "Screening Questions Set",
+          "valueId": "96330ac7-d793-4fbd-bbac-a394e5d8e7f4",
+          "valueLabel": "QUEST (EP-NU-2026-184-GRAP)"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/CERN/postings/744000163856804",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      },
+      "unpublishOn": "2026-12-18T22:00:00.000Z"
+    },
+    {
+      "id": "744000163844640",
+      "name": "Applied Physicist (BE-EA-LE-2026-180-GRAP)",
+      "uuid": "77c0cb98-70be-4028-a33b-373a4d257a40",
+      "jobAdId": "3b08d52d-d758-40b9-90c5-de98afdda137",
+      "defaultJobAd": true,
+      "refNumber": "BE-EA-LE-2026-180-GRAP",
+      "company": {
+        "identifier": "CERN",
+        "name": "CERN"
+      },
+      "releasedDate": "2026-11-26T10:31:57.378Z",
+      "location": {
+        "city": "Geneva",
+        "region": "GENEVA",
+        "country": "ch",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "Geneva, GENEVA, Switzerland"
+      },
+      "industry": {
+        "id": "research",
+        "label": "Research"
+      },
+      "department": {
+        "id": "934208",
+        "label": "BE"
+      },
+      "function": {
+        "id": "research",
+        "label": "Research"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "entry_level",
+        "label": "Entry Level"
+      },
+      "customField": [
+        {
+          "fieldId": "58b94d73e4b06b39d0c83927",
+          "fieldLabel": "Department",
+          "valueId": "934208",
+          "valueLabel": "BE"
+        },
+        {
+          "fieldId": "581b3d7ae4b07094e608f782",
+          "fieldLabel": "Programme",
+          "valueId": "65db3a94-dbe8-4718-8667-3f121f69a96f",
+          "valueLabel": "Experienced Project Graduates"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ch",
+          "valueLabel": "Switzerland"
+        },
+        {
+          "fieldId": "581b4266e4b0ed6469a2d50c",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "CERN"
+        },
+        {
+          "fieldId": "58930f96e4b04f807e6ee8f9",
+          "fieldLabel": "Screening Questions Set",
+          "valueId": "0cf65ce0-3faa-4056-9158-086ea97577c1",
+          "valueLabel": "Standard - GRAD_QUEST"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/CERN/postings/744000163844640",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      },
+      "unpublishOn": "2026-12-11T22:00:00.000Z"
+    }
+  ]
+}

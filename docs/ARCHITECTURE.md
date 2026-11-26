@@ -184,3 +184,29 @@ These are enforced in code, not just documentation:
 - Scraping authenticated job boards.
 - Automated CAPTCHA solving.
 - Cloud LLM fallback.
+
+## ATS ingestion (`jobpuller`)
+
+Added alongside the existing scraper; the original `job_sources.py` flow is
+unchanged.
+
+- `backend/providers/ats/` - one module per ATS, registered in `PROVIDERS`
+  keyed by ATS name. Tier 1: greenhouse, lever, ashby, smartrecruiters,
+  workable, workday, recruitee, bamboohr, breezy, teamtailor, personio,
+  oracle_orc. Tier 2: jazzhr, icims, jobvite, pinpoint, rippling, paylocity,
+  adp, successfactors, plus generic `jsonld` and `rss` fallbacks.
+- `backend/providers/ats/http.py` - shared polite client: 20s timeout, three
+  retries, `Retry-After` support, 1 req/sec/host pacing, and a 6-hour raw
+  response cache (`LJA_ATS_CACHE_TTL_HOURS`; `--no-cache` bypasses it).
+- `backend/providers/ats/discovery.py` - URL/host matching, bounded HTML
+  scanning, and robots.txt checks. Discovery reports `not_found` instead of
+  inventing an endpoint.
+- `backend/database/models.py` - normalized `jobs` table keyed by
+  `fingerprint = sha1("{ats}:{company_slug}:{ats_job_id}")`, with
+  `is_open`/`first_seen_at`/`last_seen_at`/`closed_at` for honest diffs.
+- `backend/services/ats_sync.py` - per-company fetch isolation, upsert, stale
+  marking, JSONL output, and `RUN_REPORT.md` rendering.
+- `backend/cli.py` + `scripts/jobpuller.py` - `sync --all|--company`,
+  `discover <url>`, `report`. Also exposed as the `jobpuller` console script.
+- `companies.yaml` / `filters.yaml` - watched boards and title filters.
+- `out/` - per-run `new.jsonl`, `closed.jsonl`, `jobs-{date}.jsonl` (gitignored).

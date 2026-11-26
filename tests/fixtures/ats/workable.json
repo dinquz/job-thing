@@ -1,0 +1,107 @@
+{
+  "nextPage": "WzE3OTM3NTA0MDAwMDAsNjE4MDYxOV0=",
+  "results": [
+    {
+      "id": 6284885,
+      "shortcode": "3F2039E4DB",
+      "title": "Amazon Brand Manager",
+      "remote": true,
+      "location": {
+        "city": "",
+        "country": "Mexico",
+        "countryCode": "MX",
+        "region": null
+      },
+      "locations": [
+        {
+          "city": "",
+          "country": "Mexico",
+          "countryCode": "MX",
+          "hidden": false,
+          "region": null
+        },
+        {
+          "city": "",
+          "country": "Nicaragua",
+          "countryCode": "NI",
+          "hidden": false,
+          "region": null
+        },
+        {
+          "city": "",
+          "country": "Colombia",
+          "countryCode": "CO",
+          "hidden": false,
+          "region": null
+        },
+        {
+          "city": "",
+          "country": "Argentina",
+          "countryCode": "AR",
+          "hidden": false,
+          "region": null
+        },
+        {
+          "city": "",
+          "country": "Costa Rica",
+          "countryCode": "CR",
+          "hidden": false,
+          "region": null
+        },
+        {
+          "city": "",
+          "country": "Venezuela, Bolivarian Republic of",
+          "countryCode": "VE",
+          "hidden": false,
+          "region": null
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": "",
+      "published": "2026-11-19T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "E-commerce"
+      ],
+      "accountUid": "779ab1e1-aafd-4cc6-b71e-01f5250a3d9b",
+      "approvalStatus": "approved",
+      "workplace": "remote"
+    },
+    {
+      "id": 6284909,
+      "shortcode": "4CDC25E2A9",
+      "title": "Amazon Brand Manager",
+      "remote": true,
+      "location": {
+        "city": "",
+        "country": "Philippines",
+        "countryCode": "PH",
+        "region": null
+      },
+      "locations": [
+        {
+          "city": "",
+          "country": "Philippines",
+          "countryCode": "PH",
+          "hidden": false,
+          "region": null
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": "",
+      "published": "2026-11-19T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "E-commerce"
+      ],
+      "accountUid": "779ab1e1-aafd-4cc6-b71e-01f5250a3d9b",
+      "approvalStatus": "approved",
+      "workplace": "remote"
+    }
+  ],
+  "total": 126
+}

@@ -1,0 +1,488 @@
+{
+  "offers": [
+    {
+      "sharing_title": "Phlebotomist ",
+      "salary": {
+        "max": null,
+        "min": "25",
+        "period": "hour",
+        "currency": "GBP"
+      },
+      "options_phone": "required",
+      "category_code": "healthcare",
+      "postal_code": null,
+      "position": 88,
+      "title": "Registered Nurse (RGN) | Private Clinic & Postoperative Patient Support",
+      "careers_url": "https://heim.recruitee.com/o/registered-nurse-rgn-private-clinic-postoperative-patient-support",
+      "created_at": "2026-11-12 15:02:14 UTC",
+      "country_code": "GB",
+      "locations_question": "What is your preferred work location?",
+      "locations": [
+        {
+          "id": 47306,
+          "name": "London and surrounding areas",
+          "state": "England",
+          "country": "United Kingdom",
+          "city": "London and surrounding areas",
+          "translations": {
+            "en": {
+              "name": "London and surrounding areas",
+              "city": "London and surrounding areas",
+              "postal_code": null,
+              "street": null,
+              "note": null
+            }
+          },
+          "country_code": "GB",
+          "state_code": "ENG",
+          "postal_code": null,
+          "street": null,
+          "note": null
+        }
+      ],
+      "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2825817/normal_sharing_88bddpnlto34.png",
+      "max_hours_per_week": "48",
+      "state_code": "ENG",
+      "slug": "registered-nurse-rgn-private-clinic-postoperative-patient-support",
+      "location": "Remote job",
+      "location_question_visible": false,
+      "requirements": "<h3><strong><span style=\"color:#000000\">Who We're Looking For</span></strong></h3><p><strong><span style=\"color:#000000\">Essential Requirements:</span></strong></p><ul><li><p><span style=\"color:#000000\">Registered Nurse (RGN) with a current, valid NMC registration.</span></p></li><li><p><span style=\"color:#000000\">Previous clinical nursing experience.</span></p></li><li><p><span style=\"color:#000000\">Confident working independently and supporting patients outside a traditional clinical setting.</span></p></li><li><p><span style=\"color:#000000\">Excellent communication skills and a compassionate, reassuring approach.</span></p></li><li><p><span style=\"color:#000000\">Professional, reliable and discreet, with a strong commitment to patient safety.</span></p></li><li><p><span style=\"color:#000000\">Able to travel to Central London for assignments.</span></p></li><li><p><span style=\"color:#000000\">Flexible availability, including the ability to accommodate occasional overnight stays and requests at short notice.</span></p></li></ul><p><strong><span style=\"color:#000000\"><br>Desirable Experience:</span></strong></p><ul><li><p><span style=\"color:#000000\">Surgical or postoperative nursing.</span></p></li><li><p><span style=\"color:#000000\">Private healthcare or one to one patient care.</span></p></li><li><p><span style=\"color:#000000\">Community nursing or supporting patients in their own homes.</span></p></li></ul><h3><strong><span style=\"color:#000000\"><br>Flexible Shifts &amp; Overnight Stays</span></strong></h3><p><span style=\"color:#000000\">We understand the importance of flexibility, and assignments can be arranged around your existing commitments.</span></p><p><span style=\"color:#000000\">Opportunities may include shorter daytime shifts, extended 24 hour assignments or 48 hour stays.</span></p><p><strong><span style=\"color:#000000\"><br>For overnight assignments:</span></strong></p><ul><li><p><span style=\"color:#000000\">Nurses are generally permitted to sleep between 22:00 and 07:00.</span></p></li><li><p><span style=\"color:#000000\">Suitable sleeping accommodation will be provided.</span></p></li><li><p><span style=\"color:#000000\">Nurses must remain available to assist patients if required during the night.</span></p></li><li><p><strong><span style=\"color:#000000\">The full £25 hourly rate applies throughout the assignment, including overnight sleeping hours.</span></strong></p></li></ul><p><span style=\"color:#000000\"><br>Full details of each assignment, including",
+      "state_name": "England",
+      "sharing_description": "Location: Central London Pay: £25 per hour + travel expenses Contract: Flexible, ad hoc assignments, including overnight stays About the Opportunity Looking for flexible, rewarding nursing work alongs",
+      "open_questions": [
+        {
+          "id": 4502016,
+          "position": 1,
+          "options": {},
+          "required": true,
+          "body": "Are you registered with the NMC? ",
+          "kind": "text",
+          "translations": {
+            "en": {
+              "body": "Are you registered with the NMC? "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4502017,
+          "position": 2,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have a current DBS  or willing to conduct one (Enhanced)? ",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you have a current DBS  or willing to conduct one (Enhanced)? "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4502018,
+          "position": 3,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have the right to work in the UK without a work permit?",
+          "kind": "single_choice",
+          "translations": {
+            "en": {
+              "body": "Do you have the right to work in the UK without a work permit?"
+            }
+          },
+          "open_question_options": [
+            {
+              "id": 6937658,
+              "position": null,
+              "body": "Yes",
+              "translations": {
+                "en": {
+                  "body": "Yes"
+                }
+              }
+            },
+            {
+              "id": 6937659,
+              "position": null,
+              "body": "No ",
+              "translations": {
+                "en": {
+                  "body": "No "
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 4502019,
+          "position": 4,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you hold a UK driving license?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you hold a UK driving license?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4502020,
+          "position": 5,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have access to a car/motorcycle?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you have access to a car/motorcycle?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4502021,
+          "position": 6,
+          "options": {},
+          "required": true,
+          "body": "Please confirm your home postcode ",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "Please confirm your home postcode "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4502022,
+          "position": 7,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "What about this role attracted you to apply?",
+          "kind": "text",
+          "translations": {
+            "en": {
+              "body": "What about this role attracted you to apply?"
+            }
+          },
+          "open_question_options": []
+        }
+      ],
+      "min_hours": 4,
+      "city": "London and surrounding areas",
+      "employment_type_code": "contract",
+      "max_hours": 48,
+      "tags": [],
+      "options_cover_letter": "optional",
+      "mailbox_email": "job.yhg1e@heim.recruitee.com",
+      "options_title": "off",
+      "updated_at": "2026-11-12 15:06:55 UTC",
+      "company_name": "Heim",
+      "description": "<p><strong><span style=\"color:#000000\">Location:</span></strong><span style=\"color:#000000\"> Central London<br></span><strong><span style=\"color:#000000\">Pay:</span></strong><span style=\"color:#000000\"> £25 per hour + travel expenses<br></span><strong><span style=\"color:#000000\">Contract:</span></strong><span style=\"color:#000000\"> Flexible, ad hoc assignments, including overnight stays<br></span></p><h3><strong><span style=\"color:#000000\">About the Opportunity</span></strong></h3><p><strong><span style=\"color:#000000\"><br>Looking for flexible, rewarding nursing work alongside your existing commitments?</span></strong></p><p><span style=\"color:#000000\">Heim Health is recruiting experienced Registered Nurses (RGNs) to support patients attending a prestigious private healthcare clinic in Central London.<br><br></span></p><p><span style=\"color:#000000\">This is a fantastic opportunity to provide personalised, one to one care to patients following their procedures, helping them feel safe, comfortable and reassured during their recovery.<br><br></span></p><p><span style=\"color:#000000\">You'll work independently, supporting patients as they leave the clinic and return to their accommodation, with some assignments involving overnight stays.<br><br></span></p><p><strong><span style=\"color:#000000\">Assignments are flexible and can range from shorter visits to 24 or 48 hour stays, making this an ideal opportunity for nurses looking for additional work that fits around their availability.</span></strong></p><h3><strong><span style=\"color:#000000\"><br>What You'll Be Doing</span></strong></h3><ul><li><p><span style=\"color:#000000\">Collecting patients from the clinic following their procedures.</span></p></li><li><p><span style=\"color:#000000\">Safely accompanying patients to their accommodation, usually located close to the clinic.</span></p></li><li><p><span style=\"color:#000000\">Providing compassionate postoperative support, reassurance and assistance during recovery.</span></p></li><li><p><span style=\"color:#000000\">Staying with patients overnight when required, ensuring they have access to support.</span></p></li><li><p><span style=\"color:#000000\">Occasionally accompanying patients back to the clinic for follow up appointments.</span></p></li><li><p><span style=\"color:#000000\">Recognising and escalating any clinical concerns appropriately.</span></p></li><li><p><span style=\"color:#000000\">Maintaining the highest standards of professionalism, patient dignity and confi",
+      "options_cv": "required",
+      "options_photo": "optional",
+      "department": "Clinical",
+      "dynamic_fields": [],
+      "careers_apply_url": "https://heim.recruitee.com/o/registered-nurse-rgn-private-clinic-postoperative-patient-support/c/new",
+      "remote": true,
+      "hybrid": false,
+      "guid": "yhg1e",
+      "experience_code": "experienced",
+      "close_at": null,
+      "education_code": "bachelor_degree",
+      "locations_question_required": true,
+      "id": 2825817,
+      "min_hours_per_week": "4",
+      "locations_question_type": "multiple_choice",
+      "options_salutation": "off",
+      "country": "United Kingdom",
+      "status": "published",
+      "published_at": "2026-11-12 15:06:55 UTC",
+      "highlight": null,
+      "cover_image": null,
+      "on_site": false,
+      "translations": {
+        "en": {
+          "description": "<p><strong><span style=\"color:#000000\">Location:</span></strong><span style=\"color:#000000\"> Central London<br></span><strong><span style=\"color:#000000\">Pay:</span></strong><span style=\"color:#000000\"> £25 per hour + travel expenses<br></span><strong><span style=\"color:#000000\">Contract:</span></strong><span style=\"color:#000000\"> Flexible, ad hoc assignments, including overnight stays<br></span></p><h3><strong><span style=\"color:#000000\">About the Opportunity</span></strong></h3><p><strong><span style=\"color:#000000\"><br>Looking for flexible, rewarding nursing work alongside your existing commitments?</span></strong></p><p><span style=\"color:#000000\">Heim Health is recruiting experienced Registered Nurses (RGNs) to support patients attending a prestigious private healthcare clinic in Central London.<br><br></span></p><p><span style=\"color:#000000\">This is a fantastic opportunity to provide personalised, one to one care to patients following their procedures, helping them feel safe, comfortable and reassured during their recovery.<br><br></span></p><p><span style=\"color:#000000\">You'll work independently, supporting patients as they leave the clinic and return to their accommodation, with some assignments involving overnight stays.<br><br></span></p><p><strong><span style=\"color:#000000\">Assignments are flexible and can range from shorter visits to 24 or 48 hour stays, making this an ideal opportunity for nurses looking for additional work that fits around their availability.</span></strong></p><h3><strong><span style=\"color:#000000\"><br>What You'll Be Doing</span></strong></h3><ul><li><p><span style=\"color:#000000\">Collecting patients from the clinic following their procedures.</span></p></li><li><p><span style=\"color:#000000\">Safely accompanying patients to their accommodation, usually located close to the clinic.</span></p></li><li><p><span style=\"color:#000000\">Providing compassionate postoperative support, reassurance and assistance during recovery.</span></p></li><li><p><span style=\"color:#000000\">Staying with patients overnight when required, ensuring they have access to support.</span></p></li><li><p><span style=\"color:#000000\">Occasionally accompanying patients back to the clinic for follow up appointments.</span></p></li><li><p><span style=\"color:#000000\">Recognising and escalating any clinical concerns appropriately.</span></p></li><li><p><span style=\"color:#000000\">Maintaining the highest standards of professionalism, patient dignity and confidentiality.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+          "title": "Registered Nurse (RGN) | Private Clinic & Postoperative Patient Support",
+          "highlight": null,
+          "requirements": "<h3><strong><span style=\"color:#000000\">Who We're Looking For</span></strong></h3><p><strong><span style=\"color:#000000\">Essential Requirements:</span></strong></p><ul><li><p><span style=\"color:#000000\">Registered Nurse (RGN) with a current, valid NMC registration.</span></p></li><li><p><span style=\"color:#000000\">Previous clinical nursing experience.</span></p></li><li><p><span style=\"color:#000000\">Confident working independently and supporting patients outside a traditional clinical setting.</span></p></li><li><p><span style=\"color:#000000\">Excellent communication skills and a compassionate, reassuring approach.</span></p></li><li><p><span style=\"color:#000000\">Professional, reliable and discreet, with a strong commitment to patient safety.</span></p></li><li><p><span style=\"color:#000000\">Able to travel to Central London for assignments.</span></p></li><li><p><span style=\"color:#000000\">Flexible availability, including the ability to accommodate occasional overnight stays and requests at short notice.</span></p></li></ul><p><strong><span style=\"color:#000000\"><br>Desirable Experience:</span></strong></p><ul><li><p><span style=\"color:#000000\">Surgical or postoperative nursing.</span></p></li><li><p><span style=\"color:#000000\">Private healthcare or one to one patient care.</span></p></li><li><p><span style=\"color:#000000\">Community nursing or supporting patients in their own homes.</span></p></li></ul><h3><strong><span style=\"color:#000000\"><br>Flexible Shifts &amp; Overnight Stays</span></strong></h3><p><span style=\"color:#000000\">We understand the importance of flexibility, and assignments can be arranged around your existing commitments.</span></p><p><span style=\"color:#000000\">Opportunities may include shorter daytime shifts, extended 24 hour assignments or 48 hour stays.</span></p><p><strong><span style=\"color:#000000\"><br>For overnight assignments:</span></strong></p><ul><li><p><span style=\"color:#000000\">Nurses are generally permitted to sleep between 22:00 and 07:00.</span></p></li><li><p><span style=\"color:#000000\">Suitable sleeping accommodation will be provided.</span></p></li><li><p><span style=\"color:#000000\">Nurses must remain available to assist patients if required during the night.</span></p></li><li><p><strong><span style=\"color:#000000\">The full £25 hourly rate applies throughout the assignment, including overnight sleeping hours.</span></strong></p></li></ul><p><span style=\"color:#000000\"><br>Full details of each assignment, including duration, patient support requirements and overnight arrangements, will be shared before you accept.</span></p><h3><strong><span style=\"color:#000000\"><br>Pay &amp; Benefits</span></strong></h3><ul><li><p><strong><span style=\"color:#000000\">£25 per hour, including overnight hours.</span></strong></p></li><li><p><strong><span style=\"color:#000000\">Travel expenses reimbursed</span></strong><span style=\"color:#000000\">, including train fares and mileage.</span></p></li><li><p><span style=\"color:#000000\">Flexible assignments that fit around your schedule.</span></p></li><li><p><span style=\"color:#000000\">Opportunities for both shorter shifts and extended stays.</span></p></li><li><p><span style=\"color:#000000\">Work alongside an established, prestigious private healthcare provider.</span></p></li><li><p><span style=\"color:#000000\">Provide meaningful, personalised patient care without the demands of a busy ward environment.</span></p></li><li><p><span style=\"color:#000000\">Support from Heim's Clinical Operations Team when needed.</span></p></li></ul><h3><strong><span style=\"color:#000000\"><br>Why Join Heim Health?</span></strong></h3><p><span style=\"color:#000000\">At Heim Health, we're making healthcare more accessible while giving healthcare professionals greater flexibility and control over how they work.<br><br></span></p><p><span style=\"color:#000000\">You'll join our growing network of experienced practitioners, delivering high quality, personalised care in a supportive and professional environment.<br><br></span></p><p><span style=\"color:#000000\">Whether you're looking to supplement your current nursing role or take on additional flexible assignments, we'd love to hear from you.</span></p><p><strong><span style=\"color:#000000\"><br><br>Apply today to join Heim Health and discover a more flexible way to use your nursing skills!</span></strong></p><p style=\"min-height: 1.7em;\"></p>",
+          "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2825817/normal_sharing_88bddpnlto34.png",
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "Location: Central London Pay: £25 per hour + travel expenses Contract: Flexible, ad hoc assignments, including overnight stays About the Opportunity Looking for flexible, rewarding nursing work alongs",
+          "sharing_title": "Phlebotomist "
+        }
+      }
+    },
+    {
+      "sharing_title": "Phlebotomist ",
+      "salary": {
+        "max": null,
+        "min": "22",
+        "period": null,
+        "currency": "GBP"
+      },
+      "options_phone": "required",
+      "category_code": "healthcare",
+      "postal_code": null,
+      "position": 87,
+      "title": "Heim Practitioner | Freelance Community Healthcare",
+      "careers_url": "https://heim.recruitee.com/o/heim-practitioner-freelance-community-healthcare",
+      "created_at": "2026-11-09 14:54:20 UTC",
+      "country_code": "GB",
+      "locations_question": "What is your preferred work location?",
+      "locations": [
+        {
+          "id": 307642,
+          "name": "United Kingdom",
+          "state": "Greater London",
+          "country": "United Kingdom",
+          "city": "London",
+          "translations": {
+            "en": {
+              "name": "United Kingdom",
+              "city": "London",
+              "postal_code": null,
+              "street": null,
+              "note": "Please note that London has been selected as the location for advertising purposes only. This is a nationwide recruitment campaign, and we are welcoming applications based across the UK. You do not need to be based in London to apply.\nCandidates will be considered for opportunities within their local area, depending on service demand and availability."
+            }
+          },
+          "country_code": "GB",
+          "state_code": "LND",
+          "postal_code": null,
+          "street": null,
+          "note": "Please note that London has been selected as the location for advertising purposes only. This is a nationwide recruitment campaign, and we are welcoming applications based across the UK. You do not need to be based in London to apply.\nCandidates will be considered for opportunities within their local area, depending on service demand and availability."
+        }
+      ],
+      "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2821021/normal_sharing_7bdlcr6kw79v.png",
+      "max_hours_per_week": "15",
+      "state_code": "LND",
+      "slug": "heim-practitioner-freelance-community-healthcare",
+      "location": "Remote job",
+      "location_question_visible": false,
+      "requirements": "<h4>Essential Requirements</h4><p>To join our network, you must:<br></p><ul><li><p>Have at least <strong>12 months of full time phlebotomy experience</strong>.</p></li><li><p>Be confident performing blood draws independently.</p></li><li><p>Be available for a minimum of <strong>15 hours per week</strong>, including a combination of weekday and weekend availability.</p></li><li><p>Hold a full driving licence and have access to your own car.</p></li><li><p>Be comfortable travelling between patients and working independently in community settings.</p></li><li><p>Have excellent communication skills and a compassionate, professional approach to patient care.</p></li><li><p>Be confident using digital technology to manage appointments and complete clinical records.</p></li></ul><h4><br>Desirable Skills and Experience</h4><p>We’d also love to hear from practitioners with experience in:<br></p><ul><li><p><strong>Clinical observations:</strong> Blood pressure, pulse, oxygen saturation, temperature and respiratory rate.</p></li><li><p><strong>Health checks:</strong> Routine health assessments and health screening.</p></li><li><p><strong>Sample processing:</strong> Centrifugation, sample preparation and handling for laboratory testing.</p></li><li><p><strong>Community healthcare:</strong> Experience delivering care in patients’ homes or other community settings.</p></li></ul><p><br>These skills are desirable rather than essential, and additional training and guidance can be provided where required.</p><h4><br>Availability and Working Arrangements</h4><p>This is a <strong>self employed, freelance opportunity</strong> offering flexibility around your existing commitments.<br><br>We ask practitioners to have a minimum of <strong>15 hours of availability per week</strong>, with a combination of morning, afternoon, weekday and weekend availability to support patient demand.<br><br>Appointments are offered based on patient demand, location and practitioner availability. The role requires independent travel between appointments and confidence working without direct supervision.</p><h4><br>Ready to Join Heim?</h4><p>If you’re an experienced healthcare professional with strong phlebotomy skills and a passion for delivering excellent patient care, we’d love to hear from you.<br><br><strong>Apply today to join the Heim Practitioner Network and help make healthcare more accessible, one home visit at a time.</strong></p>",
+      "state_name": "Greater London",
+      "sharing_description": "Flexible freelance opportunities | Community based | Weekly payments Join the Heim Practitioner Network Heim is looking for experienced healthcare professionals to join our growing nationwide network ",
+      "open_questions": [
+        {
+          "id": 4492491,
+          "position": 1,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "How many months of Phlebotomy experience do you have? ",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "How many months of Phlebotomy experience do you have? "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492492,
+          "position": 2,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Are you registered with the NMC or Phlebotomy National Register or equivalent? (Please specify) ",
+          "kind": "text",
+          "translations": {
+            "en": {
+              "body": "Are you registered with the NMC or Phlebotomy National Register or equivalent? (Please specify) "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492493,
+          "position": 3,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have a current DBS  or willing to conduct one (Enhanced)? ",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you have a current DBS  or willing to conduct one (Enhanced)? "
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492494,
+          "position": 4,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have the right to work in the UK without a work permit?",
+          "kind": "single_choice",
+          "translations": {
+            "en": {
+              "body": "Do you have the right to work in the UK without a work permit?"
+            }
+          },
+          "open_question_options": [
+            {
+              "id": 6923208,
+              "position": null,
+              "body": "Yes",
+              "translations": {
+                "en": {
+                  "body": "Yes"
+                }
+              }
+            },
+            {
+              "id": 6923209,
+              "position": null,
+              "body": "No ",
+              "translations": {
+                "en": {
+                  "body": "No "
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 4492495,
+          "position": 5,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you hold a UK driving license?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you hold a UK driving license?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492496,
+          "position": 6,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "Do you have access to a car/motorcycle?",
+          "kind": "boolean",
+          "translations": {
+            "en": {
+              "body": "Do you have access to a car/motorcycle?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492497,
+          "position": 7,
+          "options": {},
+          "required": true,
+          "body": "What's your home postcode?",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "What's your home postcode?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492498,
+          "position": 8,
+          "options": {
+            "length": 120
+          },
+          "required": true,
+          "body": "What about this role attracted you to apply?",
+          "kind": "text",
+          "translations": {
+            "en": {
+              "body": "What about this role attracted you to apply?"
+            }
+          },
+          "open_question_options": []
+        },
+        {
+          "id": 4492499,
+          "position": 9,
+          "options": {},
+          "required": false,
+          "body": "How much availability are you able to provide per week, approximately? And how much of this availability would cover morning appointment slots, typically 7:00am-11:00am/12:00pm?",
+          "kind": "string",
+          "translations": {
+            "en": {
+              "body": "How much availability are you able to provide per week, approximately? And how much of this availability would cover morning appointment slots, typically 7:00am-11:00am/12:00pm?"
+            }
+          },
+          "open_question_options": []
+        }
+      ],
+      "min_hours": 10,
+      "city": "London",
+      "employment_type_code": "contract",
+      "max_hours": 15,
+      "tags": [],
+      "options_cover_letter": "optional",
+      "mailbox_email": "job.d97bb@heim.recruitee.com",
+      "options_title": "off",
+      "updated_at": "2026-11-09 20:34:49 UTC",
+      "company_name": "Heim",
+      "description": "<h3><strong>Flexible freelance opportunities | Community based | Weekly payments<br></strong></h3><h4>Join the Heim Practitioner Network</h4><p>Heim is looking for experienced healthcare professionals to join our growing nationwide network of freelance practitioners, delivering high quality care to patients in the comfort of their own homes.<br><br>We welcome applications from <strong>Phlebotomists, Healthcare Assistants (HCAs),&nbsp; Physicians Associates, Nursing Associates, Registered Nurses and Midwives</strong> with at least 12 months of full time phlebotomy experience.<br><br>Whether you’re looking for additional work alongside your existing role or more regular freelance opportunities, Heim offers the flexibility to manage your availability while being part of a supportive clinical network.</p><h4><br>About the Role</h4><p>As a Heim Practitioner, you’ll work independently in the community, visiting patients at home to deliver a range of healthcare services.<br><br>Your work will primarily involve blood sample collection, with opportunities to support additional clinical services depending on your experience and training.<br><br>Responsibilities include:<br></p><ul><li><p>Performing venepuncture safely and confidently in patients’ homes.</p></li><li><p>Providing a professional, friendly and reassuring patient experience.</p></li><li><p>Managing your appointments and travelling between patient locations.</p></li><li><p>Completing accurate clinical documentation and sample labelling.</p></li><li><p>Following clinical protocols, infection prevention and control procedures and escalation pathways.</p></li><li><p>Communicating with our Clinical Operations Team when support is required.</p></li></ul><p><br>You’ll have access to our digital platform to manage appointments, communicate with patients and complete clinical records, alongside ongoing support from our Clinical Operations and Clinical Teams.</p><h4><br>What We Offer</h4><ul><li><p><strong>Flexible freelance working:</strong> Manage your availability around your existing commitments.</p></li><li><p><strong>Competitive pay rates:</strong> With reliable weekly payments.</p></li><li><p><strong>Varied clinical opportunities:</strong> Opportunities to support a growing range of community healthcare services.</p></li><li><p><strong>Clinical support:</strong> Access to our dedicated Clinical Operations and Clinical Teams.</p></li><li><p><strong>Training and development:</strong> Opportunities to develop ",
+      "options_cv": "required",
+      "options_photo": "optional",
+      "department": "Clinical",
+      "dynamic_fields": [],
+      "careers_apply_url": "https://heim.recruitee.com/o/heim-practitioner-freelance-community-healthcare/c/new",
+      "remote": true,
+      "hybrid": false,
+      "guid": "d97bb",
+      "experience_code": "experienced",
+      "close_at": null,
+      "education_code": "certification",
+      "locations_question_required": true,
+      "id": 2821021,
+      "min_hours_per_week": "10",
+      "locations_question_type": "multiple_choice",
+      "options_salutation": "off",
+      "country": "United Kingdom",
+      "status": "published",
+      "published_at": "2026-11-09 20:34:49 UTC",
+      "highlight": null,
+      "cover_image": null,
+      "on_site": false,
+      "translations": {
+        "en": {
+          "description": "<h3><strong>Flexible freelance opportunities | Community based | Weekly payments<br></strong></h3><h4>Join the Heim Practitioner Network</h4><p>Heim is looking for experienced healthcare professionals to join our growing nationwide network of freelance practitioners, delivering high quality care to patients in the comfort of their own homes.<br><br>We welcome applications from <strong>Phlebotomists, Healthcare Assistants (HCAs),&nbsp; Physicians Associates, Nursing Associates, Registered Nurses and Midwives</strong> with at least 12 months of full time phlebotomy experience.<br><br>Whether you’re looking for additional work alongside your existing role or more regular freelance opportunities, Heim offers the flexibility to manage your availability while being part of a supportive clinical network.</p><h4><br>About the Role</h4><p>As a Heim Practitioner, you’ll work independently in the community, visiting patients at home to deliver a range of healthcare services.<br><br>Your work will primarily involve blood sample collection, with opportunities to support additional clinical services depending on your experience and training.<br><br>Responsibilities include:<br></p><ul><li><p>Performing venepuncture safely and confidently in patients’ homes.</p></li><li><p>Providing a professional, friendly and reassuring patient experience.</p></li><li><p>Managing your appointments and travelling between patient locations.</p></li><li><p>Completing accurate clinical documentation and sample labelling.</p></li><li><p>Following clinical protocols, infection prevention and control procedures and escalation pathways.</p></li><li><p>Communicating with our Clinical Operations Team when support is required.</p></li></ul><p><br>You’ll have access to our digital platform to manage appointments, communicate with patients and complete clinical records, alongside ongoing support from our Clinical Operations and Clinical Teams.</p><h4><br>What We Offer</h4><ul><li><p><strong>Flexible freelance working:</strong> Manage your availability around your existing commitments.</p></li><li><p><strong>Competitive pay rates:</strong> With reliable weekly payments.</p></li><li><p><strong>Varied clinical opportunities:</strong> Opportunities to support a growing range of community healthcare services.</p></li><li><p><strong>Clinical support:</strong> Access to our dedicated Clinical Operations and Clinical Teams.</p></li><li><p><strong>Training and development:</strong> Opportunities to develop additional skills and support new services.</p></li><li><p><strong>Easy to use technology:</strong> Digital tools to help manage your appointments and clinical documentation.</p></li><li><p><strong>A growing practitioner network:</strong> Be part of a supportive community of healthcare professionals.</p></li></ul><p style=\"min-height: 1.7em;\"></p>",
+          "title": "Heim Practitioner | Freelance Community Healthcare",
+          "highlight": null,
+          "requirements": "<h4>Essential Requirements</h4><p>To join our network, you must:<br></p><ul><li><p>Have at least <strong>12 months of full time phlebotomy experience</strong>.</p></li><li><p>Be confident performing blood draws independently.</p></li><li><p>Be available for a minimum of <strong>15 hours per week</strong>, including a combination of weekday and weekend availability.</p></li><li><p>Hold a full driving licence and have access to your own car.</p></li><li><p>Be comfortable travelling between patients and working independently in community settings.</p></li><li><p>Have excellent communication skills and a compassionate, professional approach to patient care.</p></li><li><p>Be confident using digital technology to manage appointments and complete clinical records.</p></li></ul><h4><br>Desirable Skills and Experience</h4><p>We’d also love to hear from practitioners with experience in:<br></p><ul><li><p><strong>Clinical observations:</strong> Blood pressure, pulse, oxygen saturation, temperature and respiratory rate.</p></li><li><p><strong>Health checks:</strong> Routine health assessments and health screening.</p></li><li><p><strong>Sample processing:</strong> Centrifugation, sample preparation and handling for laboratory testing.</p></li><li><p><strong>Community healthcare:</strong> Experience delivering care in patients’ homes or other community settings.</p></li></ul><p><br>These skills are desirable rather than essential, and additional training and guidance can be provided where required.</p><h4><br>Availability and Working Arrangements</h4><p>This is a <strong>self employed, freelance opportunity</strong> offering flexibility around your existing commitments.<br><br>We ask practitioners to have a minimum of <strong>15 hours of availability per week</strong>, with a combination of morning, afternoon, weekday and weekend availability to support patient demand.<br><br>Appointments are offered based on patient demand, location and practitioner availability. The role requires independent travel between appointments and confidence working without direct supervision.</p><h4><br>Ready to Join Heim?</h4><p>If you’re an experienced healthcare professional with strong phlebotomy skills and a passion for delivering excellent patient care, we’d love to hear from you.<br><br><strong>Apply today to join the Heim Practitioner Network and help make healthcare more accessible, one home visit at a time.</strong></p>",
+          "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2821021/normal_sharing_7bdlcr6kw79v.png",
+          "locations_question": "What is your preferred work location?",
+          "sharing_description": "Flexible freelance opportunities | Community based | Weekly payments Join the Heim Practitioner Network Heim is looking for experienced healthcare professionals to join our growing nationwide network ",
+          "sharing_title": "Phlebotomist "
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ Milestone 1: Candidate and resume models for verified candidate profiles
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -334,6 +335,58 @@ class ApplicationAttempt(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
     )
+
+
+class Job(Base):
+    """Normalized ATS posting persisted by the ingestion pipeline.
+
+    ``fingerprint`` is ``sha1("{ats}:{company_slug}:{ats_job_id}")`` and is the
+    stable upsert key.  Rows are never deleted by sync: a posting missing from
+    a successful board fetch is marked ``is_open = 0`` with ``closed_at`` set,
+    so closures can be reported honestly.
+    """
+
+    __tablename__ = "jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    fingerprint: Mapped[str] = mapped_column(String(40), nullable=False, unique=True, index=True)
+
+    company: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    company_slug: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    ats: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    ats_job_id: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    location: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
+    remote: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    department: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    employment_type: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+
+    posted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    url: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    apply_url: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    description_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    salary: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
+
+    source: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    raw_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+
+    is_open: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    @property
+    def raw(self) -> dict:
+        """Parsed provider payload (stored as ``raw_json`` text in SQLite)."""
+        try:
+            value = json.loads(self.raw_json or "{}")
+        except (TypeError, ValueError):
+            return {}
+        return value if isinstance(value, dict) else {"value": value}
 
 
 # End of models

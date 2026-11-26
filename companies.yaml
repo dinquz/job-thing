@@ -1,0 +1,162 @@
+# Companies watched by the ATS ingestion pipeline.
+#
+# Fields:
+#   name        display name (required)
+#   slug        stable company slug used in fingerprints (defaults to name)
+#   domain      company domain, used only for ATS discovery
+#   ats         registered provider name (see backend/providers/ats/__init__.py)
+#   board       provider board/tenant identifier
+#   careers_url full public careers URL; required for boards whose identifiers
+#               cannot be derived from a slug (Paylocity, ADP, SuccessFactors)
+#   hint        alternative to ats/board, e.g. "greenhouse" or "greenhouse:gitlab"
+#   confirmed   true when the board was verified live
+#   notes       free-form provenance / caveats
+#
+# Every Tier-1 board below was probed live before being added.  Tier-2 rows
+# either use a public JSON feed (Pinpoint) or a public careers page that the
+# generic JSON-LD reader can follow; platforms with no schema.org data are
+# reported as empty rather than guessed.
+
+companies:
+  # ---- Greenhouse (public boards API) ----
+  - {name: GitLab, slug: gitlab, domain: gitlab.com, ats: greenhouse, board: gitlab, confirmed: true}
+  - {name: Cloudflare, slug: cloudflare, domain: cloudflare.com, ats: greenhouse, board: cloudflare, confirmed: true}
+  - {name: Okta, slug: okta, domain: okta.com, ats: greenhouse, board: okta, confirmed: true}
+  - {name: Databricks, slug: databricks, domain: databricks.com, ats: greenhouse, board: databricks, confirmed: true}
+  - {name: Coinbase, slug: coinbase, domain: coinbase.com, ats: greenhouse, board: coinbase, confirmed: true}
+  - {name: Anthropic, slug: anthropic, domain: anthropic.com, ats: greenhouse, board: anthropic, confirmed: true}
+  - {name: Stripe, slug: stripe, domain: stripe.com, ats: greenhouse, board: stripe, confirmed: true}
+  - {name: Airbnb, slug: airbnb, domain: airbnb.com, ats: greenhouse, board: airbnb, confirmed: true}
+  - {name: Figma, slug: figma, domain: figma.com, ats: greenhouse, board: figma, confirmed: true}
+  - {name: Pinterest, slug: pinterest, domain: pinterest.com, ats: greenhouse, board: pinterest, confirmed: true}
+  - {name: Reddit, slug: reddit, domain: reddit.com, ats: greenhouse, board: reddit, confirmed: true}
+  - {name: Datadog, slug: datadog, domain: datadoghq.com, ats: greenhouse, board: datadog, confirmed: true}
+  - {name: Elastic, slug: elastic, domain: elastic.co, ats: greenhouse, board: elastic, confirmed: true}
+  - {name: MongoDB, slug: mongodb, domain: mongodb.com, ats: greenhouse, board: mongodb, confirmed: true}
+  - {name: Netskope, slug: netskope, domain: netskope.com, ats: greenhouse, board: netskope, confirmed: true}
+  - {name: Zscaler, slug: zscaler, domain: zscaler.com, ats: greenhouse, board: zscaler, confirmed: true}
+  - {name: Sumo Logic, slug: sumologic, domain: sumologic.com, ats: greenhouse, board: sumologic, confirmed: true}
+  - {name: Recorded Future, slug: recordedfuture, domain: recordedfuture.com, ats: greenhouse, board: recordedfuture, confirmed: true}
+  - {name: Dragos, slug: dragos, domain: dragos.com, ats: greenhouse, board: dragos, confirmed: true}
+  - {name: Bishop Fox, slug: bishopfox, domain: bishopfox.com, ats: greenhouse, board: bishopfox, confirmed: true}
+  - {name: Tailscale, slug: tailscale, domain: tailscale.com, ats: greenhouse, board: tailscale, confirmed: true}
+  - {name: Twilio, slug: twilio, domain: twilio.com, ats: greenhouse, board: twilio, confirmed: true}
+  - {name: Vercel, slug: vercel, domain: vercel.com, ats: greenhouse, board: vercel, confirmed: true}
+  - {name: Dropbox, slug: dropbox, domain: dropbox.com, ats: greenhouse, board: dropbox, confirmed: true}
+  - {name: Robinhood, slug: robinhood, domain: robinhood.com, ats: greenhouse, board: robinhood, confirmed: true}
+  - {name: Affirm, slug: affirm, domain: affirm.com, ats: greenhouse, board: affirm, confirmed: true}
+  - {name: Brex, slug: brex, domain: brex.com, ats: greenhouse, board: brex, confirmed: true}
+  - {name: Instacart, slug: instacart, domain: instacart.com, ats: greenhouse, board: instacart, confirmed: true}
+  - {name: Gusto, slug: gusto, domain: gusto.com, ats: greenhouse, board: gusto, confirmed: true}
+  - {name: Duolingo, slug: duolingo, domain: duolingo.com, ats: greenhouse, board: duolingo, confirmed: true}
+  - {name: Discord, slug: discord, domain: discord.com, ats: greenhouse, board: discord, confirmed: true}
+  - {name: Asana, slug: asana, domain: asana.com, ats: greenhouse, board: asana, confirmed: true}
+  - {name: Scale AI, slug: scaleai, domain: scale.com, ats: greenhouse, board: scaleai, confirmed: true}
+  - {name: Censys, slug: censys, domain: censys.com, ats: greenhouse, board: censys, confirmed: true}
+  - {name: Huntress, slug: huntress, domain: huntress.com, ats: greenhouse, board: huntress, confirmed: true}
+  - {name: Verkada, slug: verkada, domain: verkada.com, ats: greenhouse, board: verkada, confirmed: true}
+
+  # ---- Lever (public postings API) ----
+  - {name: Spotify, slug: spotify, domain: spotify.com, ats: lever, board: spotify, confirmed: true}
+  - {name: Palantir, slug: palantir, domain: palantir.com, ats: lever, board: palantir, confirmed: true}
+  - {name: Kraken, slug: kraken, domain: kraken.com, ats: lever, board: kraken, confirmed: true}
+
+  # ---- Ashby (public job-board API) ----
+  - {name: OpenAI, slug: openai, domain: openai.com, ats: ashby, board: openai, confirmed: true}
+  - {name: Linear, slug: linear, domain: linear.app, ats: ashby, board: linear, confirmed: true}
+  - {name: Supabase, slug: supabase, domain: supabase.com, ats: ashby, board: supabase, confirmed: true}
+  - {name: Notion, slug: notion, domain: notion.so, ats: ashby, board: notion, confirmed: true}
+  - {name: Vanta, slug: vanta, domain: vanta.com, ats: ashby, board: vanta, confirmed: true}
+  - {name: Ramp, slug: ramp, domain: ramp.com, ats: ashby, board: ramp, confirmed: true}
+  - {name: Mercury, slug: mercury, domain: mercury.com, ats: ashby, board: mercury, confirmed: true}
+  - {name: Cursor, slug: cursor, domain: cursor.com, ats: ashby, board: cursor, confirmed: true}
+  - {name: PostHog, slug: posthog, domain: posthog.com, ats: ashby, board: posthog, confirmed: true}
+  - {name: Hex, slug: hex, domain: hex.tech, ats: ashby, board: hex, confirmed: true}
+  - {name: Sierra, slug: sierra, domain: sierra.ai, ats: ashby, board: sierra, confirmed: true}
+  - {name: Persona, slug: persona, domain: withpersona.com, ats: ashby, board: persona, confirmed: true}
+  - {name: Sardine, slug: sardine, domain: sardine.ai, ats: ashby, board: sardine, confirmed: true}
+  - {name: Column, slug: column, domain: column.com, ats: ashby, board: column, confirmed: true}
+  - {name: Unit, slug: unit, domain: unit.co, ats: ashby, board: unit, confirmed: true}
+  - {name: Method, slug: method, domain: methodfi.com, ats: ashby, board: method, confirmed: true}
+  - {name: Synctera, slug: synctera, domain: synctera.com, ats: ashby, board: synctera, confirmed: true}
+  - {name: Decagon, slug: decagon, domain: decagon.ai, ats: ashby, board: decagon, confirmed: true}
+  - {name: ElevenLabs, slug: elevenlabs, domain: elevenlabs.io, ats: ashby, board: elevenlabs, confirmed: true}
+  - {name: Harvey, slug: harvey, domain: harvey.ai, ats: ashby, board: harvey, confirmed: true}
+  - {name: Runway, slug: runway, domain: runwayml.com, ats: ashby, board: runway, confirmed: true}
+
+  # ---- SmartRecruiters (public postings API) ----
+  - {name: CERN, slug: CERN, domain: cern.ch, ats: smartrecruiters, board: CERN, confirmed: true}
+  - {name: ServiceNow, slug: servicenow, domain: servicenow.com, ats: smartrecruiters, board: servicenow, confirmed: true}
+  - {name: Ubisoft, slug: ubisoft, domain: ubisoft.com, ats: smartrecruiters, board: Ubisoft2, confirmed: true}
+  - {name: IFS, slug: ifs, domain: ifs.com, ats: smartrecruiters, board: ifs1, confirmed: true}
+
+  # ---- Workable (public v3 account API) ----
+  - {name: Lago, slug: lago-1, domain: lago.com, ats: workable, board: lago-1, confirmed: true}
+  - {name: Webook, slug: webook, domain: webook.com, ats: workable, board: webook, confirmed: true}
+  - {name: Lucidya, slug: lucidya, domain: lucidya.com, ats: workable, board: lucidya, confirmed: true}
+  - {name: Remote Raven, slug: remote-raven, domain: remoteraven.com, ats: workable, board: remote-raven, confirmed: true}
+  - {name: Modash, slug: modash, domain: modash.io, ats: workable, board: modash, confirmed: true}
+
+  # ---- Workday (public CXS API) ----
+  - {name: NVIDIA, slug: nvidia, domain: nvidia.com, ats: workday, board: "nvidia@nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite", confirmed: true}
+  - {name: Intel, slug: intel, domain: intel.com, ats: workday, board: "intel@intel.wd1.myworkdayjobs.com/External", confirmed: true}
+
+  # ---- Recruitee (public offers API) ----
+  - {name: Heim, slug: heim, domain: heim.recruitee.com, ats: recruitee, board: heim, confirmed: true}
+  - {name: LG2, slug: lg2, domain: lg2.com, ats: recruitee, board: lg2, confirmed: true}
+
+  # ---- BambooHR (public careers list) ----
+  - {name: Conetec, slug: conetec, domain: conetec.com, ats: bamboohr, board: conetec, confirmed: true}
+  - {name: CETCI, slug: cetci, domain: cetci.com, ats: bamboohr, board: cetci, confirmed: true}
+
+  # ---- Breezy HR (public JSON feed) ----
+  - {name: Matroid, slug: matroid, domain: matroid.com, ats: breezy, board: matroid, confirmed: true}
+  - {name: Alasco, slug: alasco, domain: alasco.de, ats: breezy, board: alasco, confirmed: true}
+  - {name: Vianai Systems, slug: vianai-systems, domain: vian.ai, ats: breezy, board: vianai-systems, confirmed: true}
+  - {name: Playdead, slug: playdead, domain: playdead.com, ats: breezy, board: playdead, confirmed: true}
+
+  # ---- Teamtailor (public JSON Feed) ----
+  - {name: Storytel, slug: storytel, domain: storytel.com, ats: teamtailor, board: storytel, confirmed: true}
+
+  # ---- Personio (public XML feed) ----
+  - {name: Personio, slug: personio, domain: personio.com, ats: personio, board: personio, confirmed: true}
+
+  # ---- Oracle Recruiting Cloud (public requisitions API) ----
+  - {name: EEHO, slug: eeho, domain: oraclecloud.com, ats: oracle_orc, board: "eeho.fa.us2.oraclecloud.com@CX_1001", confirmed: true}
+
+  # ---- Pinpoint (public postings.json) ----
+  - {name: Tabby, slug: tabby, domain: tabby.ai, ats: pinpoint, board: tabby, confirmed: true}
+
+  # ---- Tier 2: public careers pages read through the JSON-LD fallback ----
+  - {name: Courser, slug: ptg, domain: gocourser.com, ats: jazzhr, board: ptg, confirmed: true}
+  - {name: Internet Brands, slug: internetbrands, domain: internetbrands.com, ats: jobvite, board: internetbrands, confirmed: true}
+  - {name: CARFAX, slug: carfax, domain: carfax.com, ats: jobvite, board: carfax, confirmed: true}
+  - {name: ASUS USA, slug: asus, domain: asus.com, ats: jobvite, board: asus, confirmed: true}
+  - {name: MCI, slug: mci, domain: mci.com, ats: icims, board: mci, confirmed: true}
+  - {name: Brookings Institution, slug: brookings, domain: brookings.edu, ats: icims, board: brookings, confirmed: true}
+  - {name: NYU, slug: nyu, domain: nyu.edu, ats: icims, board: nyu, confirmed: true}
+  - {name: Rippling, slug: rippling, domain: rippling.com, ats: rippling, board: rippling, confirmed: true}
+  - name: Chetola Resort
+    slug: chetola
+    domain: chetolaresort.com
+    ats: paylocity
+    board: chetola
+    careers_url: "https://recruiting.paylocity.com/recruiting/jobs/All/8b5adcb7-f54b-48e5-a5f2-acdd25bf96e9/All-Jobs"
+    confirmed: true
+    notes: "Public Paylocity board; the listing is JavaScript-rendered, so JSON-LD may be absent."
+  - name: ASTM International
+    slug: astm
+    domain: astm.org
+    ats: adp
+    board: astm
+    careers_url: "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=cb316e90-dff0-482d-84cc-2f99849ec539"
+    confirmed: true
+    notes: "Public ADP Workforce Now board; JSON-LD availability varies."
+  - name: UCB
+    slug: ucb
+    domain: ucb.com
+    ats: successfactors
+    board: ucb
+    careers_url: "https://career5.successfactors.eu/career?company=UCB"
+    confirmed: true
+    notes: "Public SuccessFactors career pod; listing is session-driven."
