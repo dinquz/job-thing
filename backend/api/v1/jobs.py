@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from backend.config.settings import get_settings
+from backend.api.deps import get_db
 from backend.providers.job_sources import default_sources
 from backend.services.job_scraper import SeenStore, build_search_profile, run_scrape
 
@@ -77,20 +78,20 @@ class ScrapeResponse(BaseModel):
         "under data/exports/. No application is submitted."
     ),
 )
-def scrape_jobs(request: ScrapeRequest) -> ScrapeResponse:
+def scrape_jobs(
+    payload: ScrapeRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> ScrapeResponse:
     """Run the scraper once and export the CSV."""
-    settings = get_settings()
-    db = settings.get_local_session()
-    try:
-        profile = build_search_profile(db, extra_keywords=request.keywords)
-    finally:
-        db.close()
+    settings = request.app.state.settings
+    profile = build_search_profile(db, extra_keywords=payload.keywords)
 
     output_dir = settings.resolved_data_dir / "exports"
     result = run_scrape(
         profile=profile,
-        min_age_hours=request.min_age_hours,
-        max_age_hours=request.max_age_hours,
+        min_age_hours=payload.min_age_hours,
+        max_age_hours=payload.max_age_hours,
         output_dir=output_dir,
         sources=default_sources(
             greenhouse_boards=settings.greenhouse_board_list,
@@ -98,10 +99,10 @@ def scrape_jobs(request: ScrapeRequest) -> ScrapeResponse:
             ashby_boards=settings.ashby_board_list,
             workday_sites=settings.workday_board_list,
         ),
-        location_contains=request.location_contains or None,
-        min_match_percent=request.min_match_percent,
+        location_contains=payload.location_contains or None,
+        min_match_percent=payload.min_match_percent,
         seen_store=SeenStore(output_dir / "seen_jobs.json"),
-        remote_only=request.remote_only,
+        remote_only=payload.remote_only,
         us_only=True,
         exclude_title_words=settings.title_exclude_list,
     )
@@ -128,9 +129,9 @@ def scrape_jobs(request: ScrapeRequest) -> ScrapeResponse:
     "/exports",
     summary="List exported CSV files",
 )
-def list_exports() -> dict:
+def list_exports(request: Request) -> dict:
     """List CSV exports saved by previous scrape runs."""
-    settings = get_settings()
+    settings = request.app.state.settings
     exports_dir = settings.resolved_data_dir / "exports"
     files = sorted(exports_dir.glob("jobs_*.csv"), reverse=True)
     return {

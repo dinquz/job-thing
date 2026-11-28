@@ -47,7 +47,7 @@ if (-not $SkipVenv) {
         # Upgrade pip and install dependencies
         python -m pip install --upgrade pip
         Write-Host "  Installing backend dependencies..." -ForegroundColor Gray
-        pip install -e ".[dev]"
+        pip install -e ".[dev,resume]"
     }
     
     Write-Host ""

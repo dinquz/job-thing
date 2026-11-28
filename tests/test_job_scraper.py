@@ -1297,20 +1297,50 @@ class TestScrapeEndpoint:
         assert captured["max_age_hours"] == 72
         assert captured["min_match_percent"] == 60
 
+    def test_scrape_uses_app_database_not_global_settings(self, client, monkeypatch):
+        """Regression: the route must use the app's injected DB and settings.
+
+        Previously it opened its own engine from the cached global settings, which
+        pointed at the real ``data/job_app.db`` and failed with "no such table:
+        candidates" because ``init_db`` never ran against that file.
+        """
+        from backend.api.v1 import jobs as jobs_api
+        from backend.config import settings as settings_module
+
+        class FakeResult:
+            csv_path = Path("C:/fake/exports/jobs_x.csv")
+            total_fetched = 1
+            matched = 1
+            skipped_no_date = 0
+            too_young = 0
+            too_old = 0
+            duplicates = 0
+            already_seen = 0
+            not_remote = 0
+            not_us = 0
+            seniority_excluded = 0
+            below_match = 0
+            per_source = {"fake": 1}
+            errors: list[str] = []
+            ran_at = NOW
+
+        def forbidden_global_settings():
+            raise AssertionError("route must not read the cached global settings")
+
+        monkeypatch.setattr(settings_module, "get_settings", forbidden_global_settings)
+        monkeypatch.setattr(jobs_api, "run_scrape", lambda **kwargs: FakeResult())
+        response = client.post("/api/v1/jobs/scrape", json={})
+        assert response.status_code == 200
+        assert response.json()["matched"] == 1
+
     def test_post_scrape_validates_negative_age(self, client, monkeypatch):
         response = client.post("/api/v1/jobs/scrape", json={"min_age_hours": -1})
         assert response.status_code == 422
 
-    def test_list_exports(self, client, monkeypatch, tmp_path: Path):
-        exports_dir = tmp_path / "exports"
-        exports_dir.mkdir()
+    def test_list_exports(self, client, test_settings):
+        exports_dir = test_settings.resolved_data_dir / "exports"
+        exports_dir.mkdir(parents=True, exist_ok=True)
         (exports_dir / "jobs_2026-11-16_3roles.csv").write_text("title\n", encoding="utf-8")
-        from backend.api.v1 import jobs as jobs_api
-
-        class FakeSettings:
-            resolved_data_dir = tmp_path
-
-        monkeypatch.setattr(jobs_api, "get_settings", lambda: FakeSettings())
         response = client.get("/api/v1/jobs/exports")
         assert response.status_code == 200
         body = response.json()
