@@ -6,13 +6,17 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | M0 | Scaffold, configuration, SQLite, health check, dashboard shell, smoke tests, Windows scripts | **Complete** |
-| M1 | Resume ingestion and verified candidate profile | **Next** |
-| M2 | Job discovery, normalization, deduplication | **Core scraper delivered (early)** |
+| M1 | Resume ingestion and verified candidate profile | **Backend complete; dashboard page pending** |
+| M2 | Job discovery, normalization, deduplication | **Core scraper delivered (early); SQLite persistence + job list UI pending** |
 | M3 | Explainable matching engine | Not started |
-| M4 | Application material preparation | **Done** |
-| M5 | Playwright form assistance (stop before submission) | **Done** |
+| M4 | Application material preparation | **Backend complete; preview/edit UI pending** |
+| M5 | Playwright form assistance (stop before submission) | **Backend complete; review UI pending** |
 | M6 | Application tracking and review queue | Not started |
 | M7 | Persistent worker and morning report | Not started |
+
+The dashboard is the common gap: `frontend/src/App.tsx` is still the M0 health shell, so M1/M2/M4/M5
+have no pages yet. Backend milestones are marked complete only where the API exists and is covered by
+passing tests.
 
 ## Verification log
 
@@ -26,6 +30,7 @@ Record real command output here. Do not mark a milestone complete without it.
 | 2026-11-17 | Live run (US-only, 0–72h) | 1,841 fetched; funnel: 1,163 too old, 284 not US, 237 seniority, 155 below 60%; **2 exported** (`jobs_2026-11-17_2roles.csv`: Coinbase Product Security Engineer/Offensive Security 64%, Okta Security Architect DC 60%); scheduled task re-registered `--min-age 0 --max-age 72 --min-match 60` |
 | 2026-11-17 | Fresh cache-clear run, remote-only (all four platforms) | Prior exports + seen-jobs cache archived to `data/exports/archive/`; `scripts/fresh_remote_search.py` run from scratch: 6,961 fetched (ashby 1,000 / greenhouse 4,770 / lever 391 / workday 800), funnel: 6,650 older than 72h, 248 not remote, 22 hybrid, 1 Workday start-date conflict, 0 dupes; **39 verified unique remote rows** (`verified_remote_72h_2026-11-17_0304.csv`: greenhouse 32, workday 6, ashby 1, lever 0 — Lever had no remote postings in-window). Fixes made first: Ashby structured `workplaceType=Hybrid` now overrides a loose `isRemote=True` (OpenAI marks hybrids remote); dict-shaped `secondaryLocations` render as location names; Workday scans the newest 400 postings/site and enriches qualifying rows via the detail endpoint (description, timeType, explicit `startDate`); `updated_at`-only Greenhouse rows always excluded. Independent validator: platform reachability, 72h window, remote status, dedup, CSV-vs-report count all green; **100 tests passed** |
 | 2026-11-17 | US-remote + seniority-filtered rerun | `scripts/fresh_remote_search.py` now enforces, pre-export: US-remote-only (default-deny via `backend/services/geo.py` + description-evidence regex for ambiguous locations), title exclusions staff/principal/distinguished/manager (word-boundary), with audited funnel buckets (seniority / non-US / unverified-geo). Run: 6,966 fetched; 6,633 too old, 265 not remote, 24 hybrid, **12 seniority**, **16 non-US remote**, 0 geo-unverified, 0 dupes → **15 verified US-remote rows** (`verified_remote_72h_2026-11-17_1443.csv`: greenhouse 14, ashby 1; workday 0 — all in-window Workday remote roles are non-US, and NVIDIA 429'd all detail fetches). geo.py gained boundary-matched region codes (uki/neur/seur/japac). Validator green incl. funnel-sum invariant; **100 tests passed** |
+| 2026-11-28 | Fresh-clone baseline + job-route DB fix | `python -m pytest` → **287 passed, 2 skipped** (both skips need the optional `browser` extra). Fixed `/api/v1/jobs/scrape` and `/jobs/exports` opening their own engine from the cached global `get_settings()`, which pointed tests at the real `data/job_app.db` and failed with `no such table: candidates`; both now use `Depends(get_db)` + `request.app.state.settings`, with a regression test. Declared `email-validator` (required by `EmailStr`) and made `scripts/setup.ps1` install the `resume` extra. |
 | 2026-11-17 | Evidence-audited rerun + test time-bomb fix | Funnel now records per-bucket exclusion evidence samples (`excluded_examples` in the audit report + console) so every exclusion is auditable. Fixed `test_seen_store_gets_only_exported_listings` regression: root cause was a frozen fixture clock (`NOW = Nov 16 12:00Z`) drifting into the real past, so a 2h-old fixture became ~29h old by wall clock; `run_scrape` now accepts a pinned `now` (threaded to `filter_and_rank`, `write_csv`, `ran_at`) and all four pipeline tests pin it — also defused two latent time-bombs in neighboring tests. Fresh run: 6,968 fetched (ashby 1,000 / greenhouse 4,778 / lever 390 / workday 800, zero failed targets, no rate-limit errors); funnel: 2 no title/URL, 6,625 too old, 272 not remote, 24 hybrid, 12 seniority, 16 non-US remote, 0 geo-unverified, 0 dupes → **17 verified US-remote rows** (`verified_remote_72h_2026-11-17_1531.csv`: greenhouse 16, ashby 1, lever 0, workday 0). Workday zero explained with data: NVIDIA detail enrichment succeeded this run (6/6 descriptions + explicit start dates, no conflicts) and every in-window Workday remote candidate is explicitly non-US (Germany/Poland/UK/Vietnam among samples; 1 UK Account Manager also seniority-excluded); NVIDIA's US-remote postings in the newest 400 are all 4–12 days old; Intel's only in-window remote posting is Malaysia. Validator green; **100 tests passed** |
 
 ---
@@ -71,6 +76,10 @@ normalization tables, dashboard UI for browsing results, scheduled runs.
 ---
 
 ## M5 — Playwright form assistance (stop before submission)
+
+**Status (2026-11-28):** backend implemented under `backend/app/browser/`. The two Playwright tests skip
+unless the optional `browser` extra is installed (`pip install -e ".[browser]"` + `playwright install`),
+so the checked boxes below reflect earlier runs, not the current baseline. No review UI exists.
 
 **Goal:** fill a real application form safely and stop before submission.
 
@@ -233,6 +242,11 @@ Acceptance criteria:
 ---
 
 ## M4 — Application preparation
+
+**Status (2026-11-28):** backend implemented (`backend/services/application_service.py`,
+`backend/api/v1/applications.py`) and exercised by the test suite. There is no preview/edit UI. The
+criteria below have not been re-audited one by one; treat them as open until each is verified against
+the code rather than inferred from the milestone table.
 
 Goal: generate job-specific materials from verified facts only, with citations and open questions.
 

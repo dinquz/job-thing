@@ -1,6 +1,6 @@
 # AGENTS.md — Start here
 
-You are working in `C:\code\local-job-agent`, a local-first AI job search and application management system.
+You are working in the root of this repository (clone it anywhere; the docs use the repo root, not a fixed path), a local-first AI job search and application management system.
 
 This repository was reconstructed from a lost chat session. The previous session produced a lot of code in chat but **never wrote it to disk** (its only write attempt failed). Do not assume any code in `docs/ORIGINAL_SESSION.md` exists or works. Treat it as an untrusted design reference only.
 
@@ -11,14 +11,33 @@ This repository was reconstructed from a lost chat session. The previous session
 3. `docs/PROJECT_BRIEF.md` — the original requirements (verbatim, authoritative).
 4. `docs/ARCHITECTURE.md` — component boundaries and invariants.
 5. `docs/DECISIONS.md` — decisions already made.
-6. `docs/NEXT_TASK.md` — the immediate task.
-7. `docs/ORIGINAL_SESSION.md` — optional; untrusted, never-executed chat output.
+6. `docs/ORIGINAL_SESSION.md` — optional; untrusted, never-executed chat output.
+
+There is no `docs/NEXT_TASK.md`; `docs/MILESTONES.md` is the source of truth for what is next.
 
 ## Current state
 
-- Milestone 0 scaffold is implemented: backend app factory, settings, SQLite initialization, health endpoint, React/Vite dashboard shell, smoke tests, Windows scripts.
-- Milestone 1 is next: resume ingestion and verified candidate profile.
-- No job discovery, matching, preparation, browser automation, or worker code exists yet. Do not pretend it does.
+Last verified 2026-11-28 on a fresh clone: `python -m pytest` → **287 passed, 2 skipped**
+(the skips are Playwright tests; the optional `browser` extra is not installed).
+
+- **M0** — complete: app factory, settings, SQLite init, health endpoint, dashboard shell, smoke tests, scripts.
+- **M1** — backend complete, **UI missing**: resume upload/parsing, verified profile, facts, screening answers,
+  and restart persistence are implemented (`backend/services/profile_service.py`, `resume_parser.py`,
+  `backend/api/v1/profile.py`, `milestone_1.py`) and covered by `tests/test_profile_and_apply.py`.
+  `frontend/src/App.tsx` is still the M0 health shell, so the profile page does not exist.
+- **M2** — core scraper delivered early: `backend/providers/job_sources.py`, the ATS adapters under
+  `backend/providers/ats/`, `backend/services/job_scraper.py`, `scripts/scrape_jobs.py`, and
+  `POST /api/v1/jobs/scrape`. Output is a CSV plus a seen-jobs registry. **Jobs are not persisted to SQLite
+  by the scraper and there is no job list UI.** The separate `jobpuller` CLI (`backend/cli.py`) does write
+  normalized rows into the `jobs` table.
+- **M3** — not started. There is no matching engine; scraping uses lexical keyword scoring only.
+- **M4** — backend only: `backend/services/application_service.py` generates materials from verified facts.
+  No preview/edit UI.
+- **M5** — backend only: Playwright session, form analysis, and fill-without-submit live in
+  `backend/app/browser/`. No review UI. Tests skip without the `browser` extra.
+- **M6 / M7** — not started. No worker, queue, scheduler, or morning report.
+
+Do not describe M1/M2/M4/M5 as fully done while their UI is missing, and do not claim M3/M6/M7 exist.
 
 Update `docs/MILESTONES.md` when a milestone is actually complete and verified.
 
@@ -62,19 +81,29 @@ The backend is at `http://127.0.0.1:8000`, docs at `/docs`, and the frontend at 
 backend/main.py                 FastAPI app factory; lifespan creates SQLite schema
 backend/config/settings.py      Pydantic settings, LJA_* environment variables
 backend/database/base.py        SQLAlchemy DeclarativeBase
-backend/database/models.py      Current models (schema_version, app_state)
+backend/database/models.py      ORM models: schema_version, app_state, candidates, resumes,
+                                verified_facts, screening_answers, applicant_profile, jobs,
+                                application_attempts, resume_parsing_status
 backend/database/session.py     Engine/session creation and init_db()
 backend/api/deps.py             FastAPI dependencies (DB session)
 backend/api/v1/health.py        /api/v1/health and /api/v1/meta
+backend/api/v1/profile.py       Candidate profile, resumes, screening answers (M1)
+backend/api/v1/milestone_1.py   Resume upload/profile response schemas (M1)
+backend/api/v1/jobs.py          /api/v1/jobs/scrape and /jobs/exports (M2)
+backend/api/v1/applications.py  Application attempt endpoints (M4/M6 groundwork)
 backend/api/v1/router.py        v1 router aggregation
+backend/cli.py                  `jobpuller sync|discover|report` ATS ingestion CLI
 backend/schemas/                Pydantic API schemas (add per milestone)
-backend/services/               Business logic (add per milestone)
-backend/providers/              Job source interfaces (add per milestone)
-frontend/src/                   React dashboard shell
+backend/services/               profile_service, resume_parser, job_scraper, search_policy,
+                                geo, application_service, ats_sync, form_mapping, browser_autofill
+backend/providers/job_sources.py  Normalized JobPosting + public job feeds
+backend/providers/ats/          Per-ATS adapters (greenhouse, lever, ashby, workday, ...)
+backend/app/browser/            Playwright form assistance (M5); never submits
+frontend/src/                   React dashboard shell (App.tsx is still M0 health-only)
 tests/                          Backend tests with isolated temp DBs
-scripts/                        Windows setup/run/test helpers
-docs/                           Requirements, architecture, milestones, original session
-data/                           Local runtime DB/uploads (gitignored)
+docs/                           Brief, architecture, milestones, decisions, recovered session
+scripts/                        Windows setup/run/test helpers, scrape/apply CLIs
+data/                           Local runtime DB/uploads/exports (gitignored)
 ```
 
 ## Non-negotiable safety invariants

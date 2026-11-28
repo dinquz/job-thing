@@ -6,8 +6,12 @@ This repository was reconstructed from a lost chat session. The original project
 
 ## Status
 
-Milestones M0, M2 (core scraper), M4, and M5 are implemented. The ATS ingestion
-pipeline (`sync` / `discover` / `report`) is also available. See
+M0 is complete. M1 (verified profile), M2 (discovery scraper), M4 (application
+preparation), and M5 (Playwright form assistance) are implemented on the backend
+and covered by tests; the ATS ingestion pipeline (`sync` / `discover` / `report`)
+is also available. None of them has a dashboard page yet — `frontend/src/App.tsx`
+is still the M0 health shell — and jobs are exported to CSV rather than persisted
+by the scraper. M3, M6, and M7 have not been started. See
 [`docs/MILESTONES.md`](docs/MILESTONES.md) for the authoritative status and
 acceptance criteria.
 
@@ -21,13 +25,16 @@ acceptance criteria.
 
 ## Quick start (Windows PowerShell)
 
-From `C:\code\local-job-agent`:
+From the repository root:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 ```
 
-That creates `.venv`, installs the backend in editable mode with dev dependencies, and installs the frontend packages.
+That creates `.venv`, installs the backend in editable mode with the `dev` and `resume` extras
+(`pip install -e ".[dev,resume]"`), and installs the frontend packages. Add the `browser` extra
+(`pip install -e ".[browser]"` then `playwright install`) to run the Playwright form tests instead of
+skipping them.
 
 ### Option 1: Simple Launcher (Recommended)
 
