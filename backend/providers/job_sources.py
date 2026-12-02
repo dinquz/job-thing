@@ -213,6 +213,9 @@ class JobPosting:
     tags: list[str] = field(default_factory=list)
     salary_min: float | None = None
     salary_max: float | None = None
+    # Qualifications when the source states them. Empty means "not provided".
+    required_qualifications: str = ""
+    preferred_qualifications: str = ""
     # Source-native identifier (Greenhouse row id, Workday JR-xxxx, …).
     # Preferred stable identity for de-duplication; the canonical URL is
     # the fallback.

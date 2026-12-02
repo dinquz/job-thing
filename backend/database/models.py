@@ -376,9 +376,21 @@ class Job(Base):
     updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     url: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # Normalized URL used as the deduplication fallback when a source has no
+    # stable job id.  ``url`` keeps the source's original value for display.
+    url_key: Mapped[str] = mapped_column(String(2048), nullable=False, default="", index=True)
     apply_url: Mapped[str] = mapped_column(Text, nullable=False, default="")
     description_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
     salary: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
+
+    # Required/preferred qualifications when the source states them.  Empty
+    # means "not provided", never "none" — the UI shows it as unknown.
+    required_qualifications: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    preferred_qualifications: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+    # "posted" or "updated": what the source's date actually means.
+    date_kind: Mapped[str] = mapped_column(String(20), nullable=False, default="posted")
+    workplace_type: Mapped[str] = mapped_column(String(50), nullable=False, default="")
 
     source: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     raw_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
@@ -397,6 +409,54 @@ class Job(Base):
         except (TypeError, ValueError):
             return {}
         return value if isinstance(value, dict) else {"value": value}
+
+
+class JobDiscoveryRun(Base):
+    """One import/discovery run, with per-source error records.
+
+    Runs are written even when every provider fails, so the dashboard can show
+    what happened instead of a silently empty job list.
+    """
+
+    __tablename__ = "job_discovery_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="running", index=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    fetched: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    stored_new: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    stored_updated: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duplicates: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    message: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    details_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+
+    errors: Mapped[list["JobDiscoveryError"]] = relationship(
+        back_populates="run", cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class JobDiscoveryError(Base):
+    """A readable, source-specific failure from one discovery run."""
+
+    __tablename__ = "job_discovery_errors"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[int] = mapped_column(
+        ForeignKey("job_discovery_runs.id"), nullable=False, index=True
+    )
+    source: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    target: Mapped[str] = mapped_column(String(2048), nullable=False, default="")
+    error_type: Mapped[str] = mapped_column(String(80), nullable=False, default="")
+    message: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    run: Mapped["JobDiscoveryRun"] = relationship(back_populates="errors")
 
 
 # End of models

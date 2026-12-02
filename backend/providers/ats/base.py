@@ -191,6 +191,8 @@ class JobRecord:
     apply_url: str = ""
     description_text: str = ""
     salary: str = ""
+    required_qualifications: str = ""
+    preferred_qualifications: str = ""
     source: str = ""
     fetched_at: datetime = field(default_factory=utcnow)
     raw: dict[str, Any] = field(default_factory=dict)
@@ -217,6 +219,8 @@ class JobRecord:
             "apply_url": self.apply_url,
             "description_text": self.description_text,
             "salary": self.salary,
+            "required_qualifications": self.required_qualifications,
+            "preferred_qualifications": self.preferred_qualifications,
             "fingerprint": self.fingerprint,
             "source": self.source,
             "fetched_at": self.fetched_at.isoformat(),

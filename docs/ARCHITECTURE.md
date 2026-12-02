@@ -35,8 +35,8 @@ The brief requires 14 components. Their homes:
 |---|-----------|----------|-----------|--------|
 | 1 | Candidate Profile Service | `backend/services/profile_service.py`, `backend/services/resume_ingest.py` | M1 | implemented |
 | 2 | Resume Parsing Service | `backend/services/resume_parser.py`, `backend/services/resume_ingest.py` | M1 | implemented |
-| 3 | Job Source Connectors | `backend/providers/` | M2 | implemented (CSV + ATS CLI) |
-| 4 | Job Normalization and Deduplication | `backend/services/jobs.py` | M2 | planned |
+| 3 | Job Source Connectors | `backend/providers/` | M2 | implemented (feeds, ATS, manual URL, local JSON) |
+| 4 | Job Normalization and Deduplication | `backend/services/job_store.py` | M2 | implemented |
 | 5 | Job Matching Engine | `backend/services/matching.py` | M3 | planned |
 | 6 | LLM Client | `backend/services/llm_client.py` | M1 | implemented (loopback only, optional) |
 | 7 | Resume and Cover Letter Generator | `backend/services/documents.py` | M4 | planned |
@@ -45,7 +45,7 @@ The brief requires 14 components. Their homes:
 | 10 | Browser Automation Adapters | `backend/browser/` | M5 | planned |
 | 11 | Application Tracking Service | `backend/services/tracking.py` | M6 | planned |
 | 12 | Scheduler and Background Worker | `backend/worker/` | M7 | planned |
-| 13 | Local Dashboard | `frontend/src/` | all | shell only |
+| 13 | Local Dashboard | `frontend/src/` | all | Overview, Profile, Jobs |
 | 14 | Audit Logging and Error Recovery | `backend/services/audit.py` | all | planned |
 
 Implemented today:
@@ -53,9 +53,9 @@ Implemented today:
 - `backend/main.py` — app factory, lifespan, CORS, router mounting.
 - `backend/config/settings.py` — `LJA_*` settings, data/database path resolution.
 - `backend/database/` — declarative base, `schema_version`/`app_state` tables, engine/session factory, `init_db()`.
-- `backend/api/` — DB dependency, health/meta, profile upload and facts (M1), job scrape/export (M2), applications.
-- `frontend/` — React dashboard: Overview (health) and Profile (M1) pages.
-- `tests/` — smoke, M1 ingestion/profile, and scraper tests with isolated temporary SQLite databases.
+- `backend/api/` — DB dependency, health/meta, profile upload and facts (M1), job scrape/import/list/detail/logs (M2), applications.
+- `frontend/` — React dashboard: Overview (health), Profile (M1), and Jobs (M2) pages.
+- `tests/` — smoke, M1 ingestion/profile, scraper, and M2 job-discovery tests with isolated temporary SQLite databases.
 
 ## Planned module layout
 
@@ -67,7 +67,7 @@ backend/
     health.py          implemented
     profile.py         implemented: M1 profile, resume upload/versioning, verified facts, answers
     milestone_1.py     implemented: M1 candidate/resume/stat endpoints (compatibility)
-    jobs.py            M2: import, list, detail, filters, discovery logs
+    jobs.py            implemented: M2 import, list, detail, filters, discovery logs
     matches.py         M3: rank, explain, thresholds, cache invalidation
     documents.py       M4: generate, preview, edit, approve
     applications.py    M5/M6: workflow, review queue, status transitions
@@ -77,7 +77,7 @@ backend/
     resume_parser.py   implemented: PDF/DOCX/text extraction and normalization
     resume_ingest.py   implemented: parse → suggest → persist, duplicate detection
     profile_service.py implemented: profile/facts persistence, no silent overwrite
-    jobs.py            normalization, deduplication, persistence
+    job_store.py       implemented: normalized upsert, dedupe, filters, discovery runs
     matching.py        deterministic filters + LLM relevance + explanations
     documents.py       resume/cover-letter generation with fact citation
     screening.py       approved answers only; explicit unknowns
@@ -85,10 +85,11 @@ backend/
     tracking.py        timeline, stats, follow-ups
     audit.py           structured activity/error log
   providers/
-    base.py            JobProvider protocol + normalized payload types
-    manual_url.py      M2: single posting by URL (respect robots/ToS)
-    local_json.py      M2: local structured listings
-    <ats>.py           M2+: one module per permitted source
+    job_sources.py     implemented: normalized JobPosting + public feeds
+    importing.py       implemented: import interface, URL normalization, fingerprints
+    manual_url.py      implemented: single posting by URL (respects robots.txt)
+    local_json.py      implemented: local structured listings
+    ats/               implemented: one module per permitted ATS source
   browser/
     base.py            adapter interface (inspect, map, fill, validate, screenshot)
     local_form.py      M5: local synthetic test form
@@ -101,7 +102,7 @@ backend/
 
 ## Data model plan
 
-Current tables (schema version 2):
+Current tables (schema version 3):
 
 - `schema_version` — one row, schema version integer.
 - `app_state` — key/value durable state used by tests and small flags.
@@ -110,7 +111,11 @@ Current tables (schema version 2):
 - `verified_facts` — extracted/manual facts with `verified` and `source`.
 - `screening_answers` — stored answers with an explicit `approved` flag.
 - `applicant_profile` — the user-edited profile that drives form filling.
-- `jobs`, `application_attempts`, `resume_parsing_status` — earlier groundwork.
+- `jobs` — normalized postings keyed by `fingerprint` (stable source id first,
+  normalized `url_key` fallback), with open/closed tracking and source metadata.
+- `job_discovery_runs` / `job_discovery_errors` — one row per import/scrape and
+  its readable per-source failures, so an empty job list is explainable.
+- `application_attempts`, `resume_parsing_status` — earlier groundwork.
 
 Schema changes are additive: `init_db()` applies idempotent `ALTER TABLE` steps for older databases
 (see D-007) and then updates the version row.
@@ -119,7 +124,7 @@ Planned tables (final names may be refined per milestone; document changes):
 
 | Milestone | Tables |
 |-----------|--------|
-| M2 | `job_sources`, `job_discovery_runs`, `job_discovery_errors` |
+| M2 | **delivered:** `jobs` (+ `url_key`, qualifications, date/workplace fields), `job_discovery_runs`, `job_discovery_errors` |
 | M3 | `job_matches` (scores, explanations, filter failures, cache keys) |
 | M4 | `generated_documents`, `application_packages`, `package_answers`, `package_unknowns` |
 | M5 | `application_attempts`, `form_field_mappings`, `browser_diagnostics` |

@@ -30,6 +30,7 @@ from backend.database.session import build_engine, build_session_factory, init_d
 from backend.providers.ats import CompanyConfig, JobRecord, get_provider
 from backend.providers.ats.discovery import discover_for_company
 from backend.providers.ats.http import AtsHttpClient
+from backend.providers.importing import normalize_url
 
 
 @dataclass
@@ -171,6 +172,11 @@ def _row_payload(row: Job) -> dict[str, Any]:
         "apply_url": row.apply_url,
         "description_text": row.description_text,
         "salary": row.salary,
+        "required_qualifications": row.required_qualifications,
+        "preferred_qualifications": row.preferred_qualifications,
+        "date_kind": row.date_kind,
+        "workplace_type": row.workplace_type,
+        "url_key": row.url_key,
         "fingerprint": row.fingerprint,
         "source": row.source,
         "fetched_at": row.fetched_at.isoformat() if row.fetched_at else None,
@@ -198,9 +204,12 @@ def _apply_record(row: Job, record: JobRecord, now: datetime) -> bool:
         "posted_at": record.posted_at,
         "updated_at": record.updated_at,
         "url": record.url,
+        "url_key": normalize_url(record.url),
         "apply_url": record.apply_url,
         "description_text": record.description_text,
         "salary": record.salary,
+        "required_qualifications": record.required_qualifications,
+        "preferred_qualifications": record.preferred_qualifications,
         "source": record.source,
         "raw_json": json.dumps(record.raw, ensure_ascii=False),
         "fetched_at": record.fetched_at,

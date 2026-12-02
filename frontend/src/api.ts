@@ -132,6 +132,105 @@ export type Fact = {
   created_at: string | null
 }
 
+export type JobRecord = {
+  id: number
+  fingerprint: string
+  company: string
+  company_slug: string
+  title: string
+  location: string
+  remote: boolean
+  workplace_type: string
+  department: string
+  employment_type: string
+  salary: string
+  description: string
+  required_qualifications: string
+  preferred_qualifications: string
+  url: string
+  apply_url: string
+  source: string
+  ats: string
+  ats_job_id: string
+  date_kind: string
+  posted_at: string | null
+  first_seen_at: string | null
+  last_seen_at: string | null
+  closed_at: string | null
+  is_open: boolean
+  raw: Record<string, unknown>
+}
+
+export type JobListResponse = {
+  jobs: JobRecord[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export type ImportIssue = {
+  source: string
+  target: string
+  error_type: string
+  message: string
+}
+
+export type DiscoveryRun = {
+  id: number
+  kind: string
+  source: string
+  status: string
+  started_at: string | null
+  finished_at: string | null
+  fetched: number
+  stored_new: number
+  stored_updated: number
+  duplicates: number
+  error_count: number
+  message: string
+  errors: ImportIssue[]
+}
+
+export type JobImportResponse = {
+  run: DiscoveryRun
+  issues: ImportIssue[]
+  jobs: JobRecord[]
+}
+
+export type ScrapeResult = {
+  csv_path: string
+  total_fetched: number
+  matched: number
+  skipped_no_date: number
+  too_young: number
+  too_old: number
+  duplicates: number
+  already_seen: number
+  not_remote: number
+  not_us: number
+  seniority_excluded: number
+  below_match: number
+  per_source: Record<string, number>
+  errors: string[]
+  ran_at: string
+  stored_new: number
+  stored_updated: number
+  run_id: number | null
+}
+
+export type JobQuery = {
+  q?: string
+  company?: string
+  location?: string
+  employment_type?: string
+  source?: string
+  remote?: string
+  status?: string
+  sort?: string
+  limit?: number
+  offset?: number
+}
+
 export class ApiError extends Error {
   status: number
 
@@ -234,4 +333,53 @@ export async function updateFact(
 
 export function deleteFact(id: number): Promise<void> {
   return request<void>(`/profile/facts/${id}`, { method: 'DELETE' })
+}
+
+function queryString(params: JobQuery): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === '') continue
+    search.set(key, String(value))
+  }
+  const text = search.toString()
+  return text ? `?${text}` : ''
+}
+
+export function fetchJobs(params: JobQuery = {}): Promise<JobListResponse> {
+  return request<JobListResponse>(`/jobs${queryString(params)}`)
+}
+
+export async function fetchJob(id: number): Promise<JobRecord> {
+  const payload = await request<{ job: JobRecord }>(`/jobs/${id}`)
+  return payload.job
+}
+
+export function importJobUrl(url: string): Promise<JobImportResponse> {
+  return request<JobImportResponse>('/jobs/import/url', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  })
+}
+
+export function importJobsJson(file: File): Promise<JobImportResponse> {
+  const body = new FormData()
+  body.append('file', file)
+  return request<JobImportResponse>('/jobs/import/json', {
+    method: 'POST',
+    body,
+  })
+}
+
+export async function fetchDiscoveryRuns(limit = 10): Promise<DiscoveryRun[]> {
+  const payload = await request<{ runs: DiscoveryRun[] }>(
+    `/jobs/discovery/runs?limit=${limit}`,
+  )
+  return payload.runs
+}
+
+export function runScrape(payload: Record<string, unknown> = {}): Promise<ScrapeResult> {
+  return request<ScrapeResult>('/jobs/scrape', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }

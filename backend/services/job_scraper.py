@@ -240,6 +240,10 @@ class ScrapeResult:
     matched: int = 0
     per_source: dict[str, int] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
+    # All normalized postings fetched by the sources, before age/match
+    # filtering.  The API persists these into the M2 job store; the CSV still
+    # contains only ranked matches.
+    postings: list[JobPosting] = field(default_factory=list)
     ran_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -664,6 +668,7 @@ def run_scrape(
             result.errors.append(f"{source.name}: {exc}")
 
     result.total_fetched = len(all_postings)
+    result.postings = list(all_postings)
     ranked, stats = filter_and_rank(
         all_postings,
         profile,

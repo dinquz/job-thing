@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import DashboardPage from './DashboardPage'
+import JobsPage from './JobsPage'
 import ProfilePage from './ProfilePage'
 
-type View = 'overview' | 'profile'
+type View = 'overview' | 'profile' | 'jobs'
 
 const TABS: { id: View; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'profile', label: 'Profile' },
+  { id: 'jobs', label: 'Jobs' },
 ]
 
 export default function App() {
@@ -49,7 +51,13 @@ export default function App() {
       </header>
 
       <main className="content">
-        {view === 'overview' ? <DashboardPage /> : <ProfilePage />}
+        {view === 'overview' ? (
+          <DashboardPage />
+        ) : view === 'profile' ? (
+          <ProfilePage />
+        ) : (
+          <JobsPage />
+        )}
 
         <footer className="footer">
           <span>Local-only by design. No automatic application submission.</span>

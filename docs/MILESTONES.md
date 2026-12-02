@@ -7,16 +7,16 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 |-----------|-------|--------|
 | M0 | Scaffold, configuration, SQLite, health check, dashboard shell, smoke tests, Windows scripts | **Complete** |
 | M1 | Resume ingestion and verified candidate profile | **Complete** |
-| M2 | Job discovery, normalization, deduplication | **Core scraper delivered (early); SQLite persistence + job list UI pending** |
+| M2 | Job discovery, normalization, deduplication | **Complete** |
 | M3 | Explainable matching engine | Not started |
 | M4 | Application material preparation | **Backend complete; preview/edit UI pending** |
 | M5 | Playwright form assistance (stop before submission) | **Backend complete; review UI pending** |
 | M6 | Application tracking and review queue | Not started |
 | M7 | Persistent worker and morning report | Not started |
 
-`frontend/src/App.tsx` now has an Overview (M0 health) page and a Profile (M1) page. M2/M4/M5 still
-have no dashboard pages; those milestones are marked complete only where the API exists and is covered
-by passing tests.
+`frontend/src/App.tsx` has an Overview (M0 health) page, a Profile (M1) page, and a Jobs (M2) page.
+M4/M5 still have no dashboard pages; those milestones are marked complete only where the API exists and
+is covered by passing tests.
 
 ## Verification log
 
@@ -32,6 +32,7 @@ Record real command output here. Do not mark a milestone complete without it.
 | 2026-11-17 | US-remote + seniority-filtered rerun | `scripts/fresh_remote_search.py` now enforces, pre-export: US-remote-only (default-deny via `backend/services/geo.py` + description-evidence regex for ambiguous locations), title exclusions staff/principal/distinguished/manager (word-boundary), with audited funnel buckets (seniority / non-US / unverified-geo). Run: 6,966 fetched; 6,633 too old, 265 not remote, 24 hybrid, **12 seniority**, **16 non-US remote**, 0 geo-unverified, 0 dupes → **15 verified US-remote rows** (`verified_remote_72h_2026-11-17_1443.csv`: greenhouse 14, ashby 1; workday 0 — all in-window Workday remote roles are non-US, and NVIDIA 429'd all detail fetches). geo.py gained boundary-matched region codes (uki/neur/seur/japac). Validator green incl. funnel-sum invariant; **100 tests passed** |
 | 2026-11-28 | Fresh-clone baseline + job-route DB fix | `python -m pytest` → **287 passed, 2 skipped** (both skips need the optional `browser` extra). Fixed `/api/v1/jobs/scrape` and `/jobs/exports` opening their own engine from the cached global `get_settings()`, which pointed tests at the real `data/job_app.db` and failed with `no such table: candidates`; both now use `Depends(get_db)` + `request.app.state.settings`, with a regression test. Declared `email-validator` (required by `EmailStr`) and made `scripts/setup.ps1` install the `resume` extra. |
 | 2026-12-02 | M1 complete | `python -m pytest` → **305 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 1.05s** (32 modules). Live smoke against `uvicorn` + `vite`: health `200`, upload parsed 19 fields with no warnings, duplicate upload `409`, profile save cleared `missing_for_apply`, screening approval persisted. Temp DB and uploads removed afterwards. |
+| 2026-12-02 | M2 complete | `python -m pytest` → **332 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 0.88s** (33 modules). Live smoke against `uvicorn` with a temp DB: local JSON import returned `201` (`stored_new=1`, duplicate URL/tracking params merged), `GET /jobs?q=engineer` returned 1 row, job detail returned the stored qualification, discovery log listed the `local_json` run, and a private/loopback URL import was rejected with `422` without fetching. Temp DB removed afterwards. |
 | 2026-11-17 | Evidence-audited rerun + test time-bomb fix | Funnel now records per-bucket exclusion evidence samples (`excluded_examples` in the audit report + console) so every exclusion is auditable. Fixed `test_seen_store_gets_only_exported_listings` regression: root cause was a frozen fixture clock (`NOW = Nov 16 12:00Z`) drifting into the real past, so a 2h-old fixture became ~29h old by wall clock; `run_scrape` now accepts a pinned `now` (threaded to `filter_and_rank`, `write_csv`, `ran_at`) and all four pipeline tests pin it — also defused two latent time-bombs in neighboring tests. Fresh run: 6,968 fetched (ashby 1,000 / greenhouse 4,778 / lever 390 / workday 800, zero failed targets, no rate-limit errors); funnel: 2 no title/URL, 6,625 too old, 272 not remote, 24 hybrid, 12 seniority, 16 non-US remote, 0 geo-unverified, 0 dupes → **17 verified US-remote rows** (`verified_remote_72h_2026-11-17_1531.csv`: greenhouse 16, ashby 1, lever 0, workday 0). Workday zero explained with data: NVIDIA detail enrichment succeeded this run (6/6 descriptions + explicit start dates, no conflicts) and every in-window Workday remote candidate is explicitly non-US (Germany/Poland/UK/Vietnam among samples; 1 UK Account Manager also seniority-excluded); NVIDIA's US-remote postings in the newest 400 are all 4–12 days old; Intel's only in-window remote posting is Malaysia. Validator green; **100 tests passed** |
 
 ---
@@ -71,8 +72,9 @@ resume, and save a timestamped CSV. Discovery only — nothing is ever applied t
 - Feeds are point-in-time: a quiet 24h window for a niche role yields few rows;
   that is the honest state of the market in that window, not a scraper failure.
 
-**Not yet delivered (rest of M2):** persistence of jobs into SQLite, per-source
-normalization tables, dashboard UI for browsing results, scheduled runs.
+**Delivered later:** SQLite persistence, manual URL and local-JSON import, the
+discovery log tables, and the dashboard Jobs page are covered in the full M2
+section above. Scheduled runs remain deferred to M7.
 
 ---
 
@@ -226,7 +228,7 @@ Known limitations (M1):
 
 ## M2 — Job discovery
 
-Goal: import real postings into one normalized, deduplicated job store.
+**Status (2026-12-02): complete.** Goal: import real postings into one normalized, deduplicated job store.
 
 Deliverables:
 
@@ -241,14 +243,55 @@ Deliverables:
 
 Acceptance criteria:
 
-- [ ] Every provider returns the same normalized schema.
-- [ ] Duplicate jobs are not stored twice (stable ID first, URL fallback).
-- [ ] Missing/inconsistent fields are handled explicitly rather than guessed.
-- [ ] Invalid URLs, HTTP failures, and malformed payloads produce recorded, readable errors.
-- [ ] Imported jobs survive an application restart.
-- [ ] Access rules respected; no auth bypass, CAPTCHA bypass, or scraping of prohibited sources.
-- [ ] Tests cover duplicates, missing fields, invalid URLs, failed requests, inconsistent postings, and restart persistence.
-- [ ] No AI matching or browser automation yet.
+- [x] Every provider returns the same normalized schema.
+- [x] Duplicate jobs are not stored twice (stable ID first, URL fallback).
+- [x] Missing/inconsistent fields are handled explicitly rather than guessed.
+- [x] Invalid URLs, HTTP failures, and malformed payloads produce recorded, readable errors.
+- [x] Imported jobs survive an application restart.
+- [x] Access rules respected; no auth bypass, CAPTCHA bypass, or scraping of prohibited sources.
+- [x] Tests cover duplicates, missing fields, invalid URLs, failed requests, inconsistent postings, and restart persistence.
+- [x] No AI matching or browser automation yet.
+
+**Delivered:**
+
+- `backend/services/job_store.py` — the persistence path for discovery imports (the ATS CLI writes
+  the same `jobs` columns through `ats_sync`). Upserts by
+  `fingerprint` (`source:company_slug:stable_id`, falling back to normalized
+  URL), never erases a known value with an empty one, reopens a previously
+  closed row, and records every run plus its per-source errors in
+  `job_discovery_runs` / `job_discovery_errors`.
+- `backend/providers/importing.py` — shared import types, URL normalization
+  (drops tracking params/fragments), stable-id/URL fingerprinting, and
+  public-target validation that rejects loopback/private/link-local URLs
+  before any server-side fetch.
+- `backend/providers/manual_url.py` — public URL import. Honors `robots.txt`,
+  reads schema.org `JobPosting` JSON-LD, and reports `no_jobposting` instead of
+  guessing fields from arbitrary markup.
+- `backend/providers/local_json.py` — list/`{jobs:[…]}` JSON import with
+  company + title required, URL-or-stable-id identity required, readable
+  per-row issues for missing fields, invalid URLs, invalid dates, and
+  non-object rows.
+- API: `POST /api/v1/jobs/import/url`, `POST /api/v1/jobs/import/json`,
+  `GET /api/v1/jobs` (search + company/location/employment/source/remote/status
+  filters, sorting, pagination), `GET /api/v1/jobs/{id}`,
+  `GET /api/v1/jobs/discovery/runs`. `POST /api/v1/jobs/scrape` now also
+  persists every fetched posting and logs source errors.
+- `frontend/src/JobsPage.tsx` — import forms, search/filter bar, job list,
+  detail view, and discovery log, reachable from the new **Jobs** tab.
+- Schema v3 adds `jobs.url_key`, required/preferred qualifications,
+  `date_kind`, and `workplace_type`, plus the two discovery-log tables.
+  Existing databases are upgraded additively (D-007).
+
+**Known limitations:**
+
+- Manual URL import depends on schema.org `JobPosting` JSON-LD. Pages without
+  it are reported, not scraped heuristically.
+- Local JSON import accepts a pragmatic field-alias set; it is not a full
+  schema.org or ATS export parser.
+- Feed scrape still applies the M1/M2 age, US, seniority, and match filters
+  before CSV export; the SQLite store receives all fetched postings so the
+  job browser is not limited to CSV matches.
+- There is no scheduler yet (M7); imports and scrapes are user-triggered.
 
 ---
 

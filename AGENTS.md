@@ -17,7 +17,7 @@ There is no `docs/NEXT_TASK.md`; `docs/MILESTONES.md` is the source of truth for
 
 ## Current state
 
-Last verified 2026-12-02: `python -m pytest` → **305 passed, 2 skipped**
+Last verified 2026-12-02: `python -m pytest` → **332 passed, 2 skipped**
 (the skips are Playwright tests; the optional `browser` extra is not installed). `npm run build`
 in `frontend/` passes.
 
@@ -27,11 +27,12 @@ in `frontend/` passes.
   `backend/services/resume_ingest.py`, `resume_parser.py`, `llm_client.py`, `profile_service.py`;
   routes in `backend/api/v1/profile.py` and `milestone_1.py`; UI in `frontend/src/ProfilePage.tsx`.
   Extracted values are suggestions and are never written to the profile automatically.
-- **M2** — core scraper delivered early: `backend/providers/job_sources.py`, the ATS adapters under
-  `backend/providers/ats/`, `backend/services/job_scraper.py`, `scripts/scrape_jobs.py`, and
-  `POST /api/v1/jobs/scrape`. Output is a CSV plus a seen-jobs registry. **Jobs are not persisted to SQLite
-  by the scraper and there is no job list UI.** The separate `jobpuller` CLI (`backend/cli.py`) does write
-  normalized rows into the `jobs` table.
+- **M2** — complete: `backend/providers/job_sources.py` (feeds), `backend/providers/ats/` (ATS adapters),
+  `backend/providers/importing.py`, `backend/providers/manual_url.py`, `backend/providers/local_json.py`,
+  and `backend/services/job_store.py` (normalized upsert, dedupe, filters, discovery logs). Routes:
+  `POST /api/v1/jobs/scrape`, `POST /api/v1/jobs/import/url`, `POST /api/v1/jobs/import/json`,
+  `GET /api/v1/jobs`, `GET /api/v1/jobs/{id}`, `GET /api/v1/jobs/discovery/runs`. UI in
+  `frontend/src/JobsPage.tsx`. Jobs persist in SQLite; the CSV export remains for the feed scrape.
 - **M3** — not started. There is no matching engine; scraping uses lexical keyword scoring only.
 - **M4** — backend only: `backend/services/application_service.py` generates materials from verified facts.
   No preview/edit UI.
@@ -85,24 +86,28 @@ backend/config/settings.py      Pydantic settings, LJA_* environment variables
 backend/database/base.py        SQLAlchemy DeclarativeBase
 backend/database/models.py      ORM models: schema_version, app_state, candidates, resumes,
                                 verified_facts, screening_answers, applicant_profile, jobs,
+                                job_discovery_runs, job_discovery_errors,
                                 application_attempts, resume_parsing_status
 backend/database/session.py     Engine/session creation and init_db()
 backend/api/deps.py             FastAPI dependencies (DB session)
 backend/api/v1/health.py        /api/v1/health and /api/v1/meta
 backend/api/v1/profile.py       Candidate profile, resumes, screening answers (M1)
 backend/api/v1/milestone_1.py   Resume upload/profile response schemas (M1)
-backend/api/v1/jobs.py          /api/v1/jobs/scrape and /jobs/exports (M2)
+backend/api/v1/jobs.py          M2 import/list/detail/logs + scrape/export routes
 backend/api/v1/applications.py  Application attempt endpoints (M4/M6 groundwork)
 backend/api/v1/router.py        v1 router aggregation
 backend/cli.py                  `jobpuller sync|discover|report` ATS ingestion CLI
 backend/schemas/                Pydantic API schemas (add per milestone)
 backend/services/               profile_service, resume_parser, resume_ingest, llm_client,
-                                job_scraper, search_policy, geo, application_service,
+                                job_scraper, job_store, search_policy, geo, application_service,
                                 ats_sync, form_mapping, browser_autofill
 backend/providers/job_sources.py  Normalized JobPosting + public job feeds
+backend/providers/importing.py  Import interface, URL normalization, fingerprinting
+backend/providers/manual_url.py   Manual public-URL import (robots.txt + JSON-LD)
+backend/providers/local_json.py   Local structured JSON import
 backend/providers/ats/          Per-ATS adapters (greenhouse, lever, ashby, workday, ...)
 backend/app/browser/            Playwright form assistance (M5); never submits
-frontend/src/                   React dashboard: Overview (health) + Profile (M1)
+frontend/src/                   React dashboard: Overview (health) + Profile (M1) + Jobs (M2)
 tests/                          Backend tests with isolated temp DBs
 docs/                           Brief, architecture, milestones, decisions, recovered session
 scripts/                        Windows setup/run/test helpers, scrape/apply CLIs

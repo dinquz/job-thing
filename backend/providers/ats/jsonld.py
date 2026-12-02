@@ -120,6 +120,27 @@ def _identifier(value: Any) -> str:
     return str(value or "")
 
 
+def _requirements_text(*values: Any) -> str:
+    """Join stated qualification fields without inventing anything."""
+    parts: list[str] = []
+    for value in values:
+        if value in (None, ""):
+            continue
+        if isinstance(value, list):
+            text = "; ".join(
+                clean_html(item) if not isinstance(item, str) else item.strip()
+                for item in value
+            )
+        elif isinstance(value, dict):
+            text = clean_html(value.get("description") or value.get("name") or value)
+        else:
+            text = clean_html(value) if "<" in str(value) else str(value).strip()
+        text = re.sub(r"\s+", " ", text).strip()
+        if text and text not in parts:
+            parts.append(text)
+    return "; ".join(parts)[:5000]
+
+
 def _place_text(value: Any) -> str:
     if isinstance(value, list):
         return "; ".join(dict.fromkeys(filter(None, (_place_text(item) for item in value))))
@@ -176,6 +197,14 @@ def jobposting_to_record(
         apply_url=url,
         description_text=clean_html(data.get("description"), 20000),
         salary=salary_text(data.get("baseSalary")),
+        required_qualifications=_requirements_text(
+            data.get("qualifications"),
+            data.get("experienceRequirements"),
+            data.get("educationRequirements"),
+        ),
+        preferred_qualifications=_requirements_text(
+            data.get("preferredQualifications"),
+        ),
         source=f"{ats}:{company.board or company.slug}",
         raw=data,
     )

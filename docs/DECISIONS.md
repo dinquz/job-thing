@@ -102,3 +102,28 @@ Pydantic-validated and never overrides a deterministic value. Parsed fields are 
 `verified = true` with `source = manual`. Unreadable files are stored with `status = parse_failed` and
 warnings rather than producing invented data. Schema v2 is reached through idempotent additive `ALTER
 TABLE` steps in `init_db()` (D-007), so existing databases are upgraded in place.
+
+## D-023 — One job store, stable identity first, URL fallback second
+
+M2 discovery (2026-12-02): the discovery imports (public feed scrape, manual URL, local JSON) write
+through `backend/services/job_store.py` into the single `jobs` table; the existing ATS CLI keeps its own
+`ats_sync` path but writes the same normalized columns. Identity is
+`fingerprint = sha1("{source}:{company_slug}:{stable_job_id}")` when the source exposes a stable id;
+otherwise it falls back to `sha1("url:{normalized_url}")`, where normalization lowercases the host,
+drops fragments and tracking parameters (`utm_*`, `gclid`, `fbclid`, `ref`, …), and sorts the query.
+Updates never replace a known value with an empty one, and a row seen again after closure is reopened
+rather than duplicated. Schema v3 adds `jobs.url_key`, required/preferred qualifications,
+`date_kind`, and `workplace_type`, plus `job_discovery_runs` / `job_discovery_errors`, all through
+idempotent additive `ALTER TABLE` steps (D-007).
+
+## D-024 — Imports are public-only and failures are data
+
+M2 discovery (2026-12-02): manual URL import validates the target before any server-side request,
+rejecting non-HTTP(S), credential-bearing, loopback, private, link-local, reserved, and multicast
+addresses (SSRF guard), and honors `robots.txt`. It imports only schema.org `JobPosting` JSON-LD;
+pages without structured data are reported as `no_jobposting` instead of being scraped heuristically.
+Local JSON import requires company + title and a URL or stable id, reports per-row issues
+(`missing_fields`, `invalid_url`, `invalid_date`, `invalid_row`, `invalid_shape`, `invalid_json`), and
+stores valid rows even when siblings fail. Every run is written with counts and readable errors, so a
+partial or empty result is explainable and one failing source never aborts the batch. No auth,
+CAPTCHA, rate-limit, or anti-bot circumvention was added.

@@ -6,11 +6,12 @@ This repository was reconstructed from a lost chat session. The original project
 
 ## Status
 
-M0 and M1 are complete. The dashboard has an Overview page (live health) and a Profile
+M0, M1, and M2 are complete. The dashboard has an Overview page (live health), a Profile
 page (resume upload, suggested fields, editable verified facts, approved screening
-answers). M2 (discovery scraper), M4 (application preparation), and M5 (Playwright form
-assistance) are implemented on the backend and covered by tests; M2/M4/M5 have no React
-page yet, and jobs are exported to CSV rather than persisted by the scraper. The ATS
+answers), and a Jobs page (manual URL / local-JSON import, search and filters, job detail,
+and discovery logs). Jobs are persisted and deduplicated in SQLite; the feed scrape still
+writes a CSV as well. M4 (application preparation) and M5 (Playwright form assistance)
+are implemented on the backend and covered by tests but have no React page yet. The ATS
 ingestion pipeline (`sync` / `discover` / `report`) is also available. M3, M6, and M7
 have not been started. See [`docs/MILESTONES.md`](docs/MILESTONES.md) for the
 authoritative status and acceptance criteria.
@@ -233,9 +234,19 @@ Upload a resume first (dashboard or API) so the scraper knows what to match;
 without one, pass `--keywords`. Or use the API:
 
 ```powershell
-POST http://127.0.0.1:8000/api/v1/jobs/scrape   {"hours": 24}
+POST http://127.0.0.1:8000/api/v1/jobs/scrape        {"min_age_hours": 0, "max_age_hours": 72}
+POST http://127.0.0.1:8000/api/v1/jobs/import/url    {"url": "https://example.com/jobs/123"}
+POST http://127.0.0.1:8000/api/v1/jobs/import/json   (multipart file=jobs.json)
+GET  http://127.0.0.1:8000/api/v1/jobs?q=engineer&remote=true&status=open
+GET  http://127.0.0.1:8000/api/v1/jobs/{id}
+GET  http://127.0.0.1:8000/api/v1/jobs/discovery/runs
 GET  http://127.0.0.1:8000/api/v1/jobs/exports
 ```
+
+Manual URL import fetches only public pages whose `robots.txt` allows access and only
+imports schema.org `JobPosting` data. Local JSON import needs `company` and `title` plus a
+URL or stable id; invalid rows are reported and skipped. Neither path bypasses login,
+CAPTCHA, rate limits, or anti-bot protections.
 
 Sources are public, key-free APIs only: Arbeitnow, RemoteOK, Jobicy, Greenhouse
 boards, Lever postings, Ashby job boards, and Workday career sites (NVIDIA,
@@ -256,8 +267,8 @@ local-job-agent/
 │   ├── schemas/              # Pydantic request/response models
 │   ├── services/             # Business logic (added per milestone)
 │   └── providers/            # Job source interfaces (added per milestone)
-├── frontend/                 # React + Vite + TypeScript dashboard shell
-├── tests/                    # Backend smoke tests
+├── frontend/                 # React + Vite + TypeScript dashboard (Overview, Profile, Jobs)
+├── tests/                    # Backend tests with isolated temporary SQLite databases
 ├── docs/                     # Brief, architecture, milestones, original session
 ├── scripts/                  # Windows launchers and helpers
 │   ├── start_local.bat       # Simple launcher (double-click)

@@ -10,7 +10,7 @@ from ..config.settings import Settings
 from .base import Base
 from .models import SchemaVersion
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 
 # Additive columns introduced after the first release. ``create_all`` only
 # creates missing tables, so existing databases need an explicit ALTER. Each
@@ -20,6 +20,11 @@ _ADDITIVE_COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("resumes", "content_hash", "VARCHAR(64)"),
     ("verified_facts", "verified", "BOOLEAN NOT NULL DEFAULT 0"),
     ("verified_facts", "source", "VARCHAR(30) NOT NULL DEFAULT 'resume_text'"),
+    ("jobs", "url_key", "VARCHAR(2048) NOT NULL DEFAULT ''"),
+    ("jobs", "required_qualifications", "TEXT NOT NULL DEFAULT ''"),
+    ("jobs", "preferred_qualifications", "TEXT NOT NULL DEFAULT ''"),
+    ("jobs", "date_kind", "VARCHAR(20) NOT NULL DEFAULT 'posted'"),
+    ("jobs", "workplace_type", "VARCHAR(50) NOT NULL DEFAULT ''"),
 )
 
 
