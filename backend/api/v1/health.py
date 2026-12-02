@@ -14,7 +14,7 @@ from ..deps import get_db
 
 router = APIRouter(tags=["system"])
 
-NEXT_MILESTONE = "M1 — Resume ingestion and verified candidate profile"
+NEXT_MILESTONE = "M2 — Job discovery and normalization"
 
 
 @router.get("/health")
@@ -65,7 +65,7 @@ def meta(request: Request) -> dict[str, Any]:
         "service": settings.app_name,
         "version": settings.app_version,
         "environment": settings.environment,
-        "milestone": "M0 — Scaffold complete",
+        "milestone": "M1 — Resume ingestion and verified profile complete",
         "next_milestone": NEXT_MILESTONE,
         "api": "/api/v1",
         "docs": "/docs",

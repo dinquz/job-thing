@@ -6,7 +6,7 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | M0 | Scaffold, configuration, SQLite, health check, dashboard shell, smoke tests, Windows scripts | **Complete** |
-| M1 | Resume ingestion and verified candidate profile | **Backend complete; dashboard page pending** |
+| M1 | Resume ingestion and verified candidate profile | **Complete** |
 | M2 | Job discovery, normalization, deduplication | **Core scraper delivered (early); SQLite persistence + job list UI pending** |
 | M3 | Explainable matching engine | Not started |
 | M4 | Application material preparation | **Backend complete; preview/edit UI pending** |
@@ -14,9 +14,9 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 | M6 | Application tracking and review queue | Not started |
 | M7 | Persistent worker and morning report | Not started |
 
-The dashboard is the common gap: `frontend/src/App.tsx` is still the M0 health shell, so M1/M2/M4/M5
-have no pages yet. Backend milestones are marked complete only where the API exists and is covered by
-passing tests.
+`frontend/src/App.tsx` now has an Overview (M0 health) page and a Profile (M1) page. M2/M4/M5 still
+have no dashboard pages; those milestones are marked complete only where the API exists and is covered
+by passing tests.
 
 ## Verification log
 
@@ -31,6 +31,7 @@ Record real command output here. Do not mark a milestone complete without it.
 | 2026-11-17 | Fresh cache-clear run, remote-only (all four platforms) | Prior exports + seen-jobs cache archived to `data/exports/archive/`; `scripts/fresh_remote_search.py` run from scratch: 6,961 fetched (ashby 1,000 / greenhouse 4,770 / lever 391 / workday 800), funnel: 6,650 older than 72h, 248 not remote, 22 hybrid, 1 Workday start-date conflict, 0 dupes; **39 verified unique remote rows** (`verified_remote_72h_2026-11-17_0304.csv`: greenhouse 32, workday 6, ashby 1, lever 0 — Lever had no remote postings in-window). Fixes made first: Ashby structured `workplaceType=Hybrid` now overrides a loose `isRemote=True` (OpenAI marks hybrids remote); dict-shaped `secondaryLocations` render as location names; Workday scans the newest 400 postings/site and enriches qualifying rows via the detail endpoint (description, timeType, explicit `startDate`); `updated_at`-only Greenhouse rows always excluded. Independent validator: platform reachability, 72h window, remote status, dedup, CSV-vs-report count all green; **100 tests passed** |
 | 2026-11-17 | US-remote + seniority-filtered rerun | `scripts/fresh_remote_search.py` now enforces, pre-export: US-remote-only (default-deny via `backend/services/geo.py` + description-evidence regex for ambiguous locations), title exclusions staff/principal/distinguished/manager (word-boundary), with audited funnel buckets (seniority / non-US / unverified-geo). Run: 6,966 fetched; 6,633 too old, 265 not remote, 24 hybrid, **12 seniority**, **16 non-US remote**, 0 geo-unverified, 0 dupes → **15 verified US-remote rows** (`verified_remote_72h_2026-11-17_1443.csv`: greenhouse 14, ashby 1; workday 0 — all in-window Workday remote roles are non-US, and NVIDIA 429'd all detail fetches). geo.py gained boundary-matched region codes (uki/neur/seur/japac). Validator green incl. funnel-sum invariant; **100 tests passed** |
 | 2026-11-28 | Fresh-clone baseline + job-route DB fix | `python -m pytest` → **287 passed, 2 skipped** (both skips need the optional `browser` extra). Fixed `/api/v1/jobs/scrape` and `/jobs/exports` opening their own engine from the cached global `get_settings()`, which pointed tests at the real `data/job_app.db` and failed with `no such table: candidates`; both now use `Depends(get_db)` + `request.app.state.settings`, with a regression test. Declared `email-validator` (required by `EmailStr`) and made `scripts/setup.ps1` install the `resume` extra. |
+| 2026-12-02 | M1 complete | `python -m pytest` → **305 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 1.05s** (32 modules). Live smoke against `uvicorn` + `vite`: health `200`, upload parsed 19 fields with no warnings, duplicate upload `409`, profile save cleared `missing_for_apply`, screening approval persisted. Temp DB and uploads removed afterwards. |
 | 2026-11-17 | Evidence-audited rerun + test time-bomb fix | Funnel now records per-bucket exclusion evidence samples (`excluded_examples` in the audit report + console) so every exclusion is auditable. Fixed `test_seen_store_gets_only_exported_listings` regression: root cause was a frozen fixture clock (`NOW = Nov 16 12:00Z`) drifting into the real past, so a 2h-old fixture became ~29h old by wall clock; `run_scrape` now accepts a pinned `now` (threaded to `filter_and_rank`, `write_csv`, `ran_at`) and all four pipeline tests pin it — also defused two latent time-bombs in neighboring tests. Fresh run: 6,968 fetched (ashby 1,000 / greenhouse 4,778 / lever 390 / workday 800, zero failed targets, no rate-limit errors); funnel: 2 no title/URL, 6,625 too old, 272 not remote, 24 hybrid, 12 seniority, 16 non-US remote, 0 geo-unverified, 0 dupes → **17 verified US-remote rows** (`verified_remote_72h_2026-11-17_1531.csv`: greenhouse 16, ashby 1, lever 0, workday 0). Workday zero explained with data: NVIDIA detail enrichment succeeded this run (6/6 descriptions + explicit start dates, no conflicts) and every in-window Workday remote candidate is explicitly non-US (Germany/Poland/UK/Vietnam among samples; 1 UK Account Manager also seniority-excluded); NVIDIA's US-remote postings in the newest 400 are all 4–12 days old; Intel's only in-window remote posting is Malaysia. Validator green; **100 tests passed** |
 
 ---
@@ -169,20 +170,57 @@ Deliverables:
 - User-approved answers to common screening questions.
 - Useful parsing/validation errors in the UI.
 
+Delivered (2026-12-02):
+
+- `backend/services/resume_ingest.py` — store file → extract text → deterministic parse →
+  optional local-model enrichment → Pydantic validation → persist candidate, facts, and
+  suggestions. Extracted values are returned as suggestions and conflicts; the
+  `ApplicantProfile` row is **never** written automatically.
+- `backend/services/llm_client.py` — OpenAI-compatible client that refuses non-loopback
+  endpoints (`LLMEndpointNotLocal`), validates structured output, and fails closed so the
+  deterministic parse is used instead.
+- `backend/schemas/resume.py` — `ResumeExtraction` Pydantic v2 model that drops invalid
+  emails, out-of-range years, non-http URLs, and duplicate skills.
+- `POST /api/v1/profile/resume` — upload + parse; `POST` returns `201` with
+  `{resume, ingestion}`. Duplicate content (SHA-256) returns `409`. Unreadable files are
+  still stored with `status: "parse_failed"` and warnings. New content creates a new
+  version; originals are never overwritten.
+- `GET/PUT /api/v1/profile` — profile read/save including screening answers. An answer is
+  stored with an explicit `approved` flag; unapproved answers are never treated as usable.
+- `GET/POST/PUT/DELETE /api/v1/profile/facts` — extracted facts start `verified: false`;
+  manual facts start `verified: true` with `source: "manual"`.
+- `frontend/src/ProfilePage.tsx` — resume upload, extracted-suggestion review with
+  per-field apply, conflict resolution, full profile form with an explicit
+  "Save and verify" step, verified-facts editor, and approved screening answers.
+  Loading, empty, success, and error states are implemented.
+- Schema version 2 via an idempotent additive migration (`resumes.content_hash`,
+  `verified_facts.verified`, `verified_facts.source`) — see D-007.
+
 Acceptance criteria:
 
-- [ ] Verified information is never silently replaced by model output; a model suggestion requires user confirmation.
-- [ ] Original files are preserved; re-upload creates a version rather than overwriting.
-- [ ] Duplicate uploads are detected and reported.
-- [ ] Invalid model output never reaches the database as verified fact.
-- [ ] Profile, facts, and answers persist across a backend restart.
-- [ ] All LLM calls target the configured local endpoint.
-- [ ] Tests use synthetic resumes and cover malformed documents, missing fields, duplicate uploads, and invalid structured model responses.
-- [ ] Tests run with a mock LLM endpoint (no real model required).
-- [ ] Dashboard has usable loading, empty, success, and error states for this flow.
-- [ ] Documentation updated; no job discovery added.
+- [x] Verified information is never silently replaced by model output; a model suggestion requires user confirmation.
+- [x] Original files are preserved; re-upload creates a version rather than overwriting.
+- [x] Duplicate uploads are detected and reported.
+- [x] Invalid model output never reaches the database as verified fact.
+- [x] Profile, facts, and answers persist across a backend restart.
+- [x] All LLM calls target the configured local endpoint.
+- [x] Tests use synthetic resumes and cover malformed documents, missing fields, duplicate uploads, and invalid structured model responses.
+- [x] Tests run with a mock LLM endpoint (no real model required).
+- [x] Dashboard has usable loading, empty, success, and error states for this flow.
+- [x] Documentation updated; no job discovery added.
 
-Dependencies: add `pypdf` and `python-docx` (`pip install -e ".[resume]"`). Introduce the migration approach before adding user tables.
+Dependencies: `pypdf` and `python-docx` via the `resume` extra (`pip install -e ".[resume]"`).
+Schema changes are additive and applied by `init_db()`.
+
+Known limitations (M1):
+
+- Local-model enrichment is optional; with no model configured the flow uses deterministic
+  parsing only.
+- Employment history is summarized (current title/company and years of experience) rather
+  than stored as per-role rows; a richer history model is deferred.
+- Fact extraction is line-based; heavily designed PDFs (multi-column, tables) may extract
+  out of order. Unreadable files are reported instead of guessed.
+- Screening-answer keys are a fixed small set; new questions need a schema addition.
 
 ---
 

@@ -1,18 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// The backend serves its routes under /api/v1, so the dev server forwards
+// /api unchanged. (An earlier rewrite stripped the /api prefix, which turned
+// /api/v1/health into /v1/health and returned 404.)
 const proxy = {
   '/api': {
     target: 'http://127.0.0.1:8000',
     changeOrigin: true,
-    rewrite: (path: string) => path.replace(/^\/api/, ''),
-    ws: true,
-  },
-  // Catch-all for any /v1 requests without /api prefix
-  '/v1': {
-    target: 'http://127.0.0.1:8000',
-    changeOrigin: true,
-    rewrite: (path: string) => path.replace(/^\/v1/, ''),
     ws: true,
   },
 }

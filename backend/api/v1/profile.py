@@ -9,11 +9,18 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from backend.api.deps import get_db
+from backend.database.models import VerifiedFact
 from backend.services.profile_service import (
     list_resumes,
     profile_payload,
     save_profile,
-    save_resume,
+    utcnow,
+)
+from backend.services.resume_ingest import (
+    DuplicateResumeError,
+    ResumeIngestError,
+    ingest_resume,
+    list_facts,
 )
 
 
@@ -102,20 +109,148 @@ async def upload_resume(
     settings = request.app.state.settings
     content = await file.read()
     try:
-        resume = save_resume(
+        result = ingest_resume(
             db,
             settings,
             file.filename or "resume.pdf",
             content,
             file.content_type,
         )
+    except DuplicateResumeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        )
+    except ResumeIngestError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        )
+
+    ingestion = result.to_dict()
     return {
         "resume": {
-            "id": resume.id,
-            "filename": resume.filename,
-            "size_bytes": resume.file_size,
+            "id": result.resume.id,
+            "filename": result.resume.filename,
+            "size_bytes": result.resume.file_size,
+            "exists": True,
         },
+        "ingestion": ingestion,
         **profile_payload(db),
     }
+
+
+class FactCreate(BaseModel):
+    """A fact the user typed by hand (already trusted)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    fact_type: str
+    fact_value: str
+    verified: bool = True
+
+
+class FactUpdate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    fact_type: str | None = None
+    fact_value: str | None = None
+    verified: bool | None = None
+
+
+def _fact_payload(fact: VerifiedFact) -> dict[str, Any]:
+    return {
+        "id": fact.id,
+        "fact_type": fact.fact_type,
+        "fact_value": fact.fact_value,
+        "confidence_score": float(fact.confidence_score or 0),
+        "verified": bool(fact.verified),
+        "source": fact.source,
+        "verified_by_llm": bool(fact.verified_by_llm),
+        "created_at": fact.created_at.isoformat() if fact.created_at else None,
+    }
+
+
+@router.get("/facts", summary="List facts extracted for the current candidate")
+def get_facts(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Facts are suggestions until the user verifies them."""
+    return {"facts": list_facts(db)}
+
+
+@router.post(
+    "/facts",
+    status_code=status.HTTP_201_CREATED,
+    summary="Add a fact by hand",
+)
+def create_fact(payload: FactCreate, db: Session = Depends(get_db)) -> dict[str, Any]:
+    fact_type = payload.fact_type.strip()
+    fact_value = payload.fact_value.strip()
+    if not fact_type or not fact_value:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Both a fact type and a value are required",
+        )
+    fact = VerifiedFact(
+        fact_type=fact_type[:50],
+        fact_value=fact_value,
+        confidence_score=1.0,
+        verified=payload.verified,
+        source="manual",
+        verified_by_llm=False,
+        verification_timestamp=utcnow() if payload.verified else None,
+    )
+    db.add(fact)
+    db.commit()
+    db.refresh(fact)
+    return {"fact": _fact_payload(fact)}
+
+
+@router.put("/facts/{fact_id}", summary="Edit or verify a fact")
+def update_fact(
+    fact_id: int, payload: FactUpdate, db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    fact = db.get(VerifiedFact, fact_id)
+    if fact is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fact not found")
+
+    if payload.fact_type is not None:
+        fact_type = payload.fact_type.strip()
+        if not fact_type:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Fact type cannot be empty",
+            )
+        fact.fact_type = fact_type[:50]
+    if payload.fact_value is not None:
+        fact_value = payload.fact_value.strip()
+        if not fact_value:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Fact value cannot be empty",
+            )
+        fact.fact_value = fact_value
+        if fact.source != "manual":
+            fact.source = "edited"
+    if payload.verified is not None:
+        fact.verified = payload.verified
+        fact.verification_timestamp = utcnow() if payload.verified else None
+    fact.updated_at = utcnow()
+    db.commit()
+    db.refresh(fact)
+    return {"fact": _fact_payload(fact)}
+
+
+@router.delete(
+    "/facts/{fact_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a fact",
+)
+def delete_fact(fact_id: int, db: Session = Depends(get_db)) -> None:
+    fact = db.get(VerifiedFact, fact_id)
+    if fact is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fact not found")
+    db.delete(fact)
+    db.commit()

@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from backend.config.settings import Settings
 from backend.database.models import AppState, SchemaVersion
+from backend.database.session import CURRENT_SCHEMA_VERSION
 
 
 def test_database_file_and_tables_exist(client: TestClient, test_settings: Settings) -> None:
@@ -33,7 +34,7 @@ def test_schema_version_is_seeded(client: TestClient) -> None:
     with session_factory() as session:
         row = session.scalar(select(SchemaVersion).limit(1))
         assert row is not None
-        assert row.version == 1
+        assert row.version == CURRENT_SCHEMA_VERSION
 
 
 def test_app_state_persists_across_sessions(client: TestClient) -> None:

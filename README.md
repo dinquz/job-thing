@@ -6,14 +6,14 @@ This repository was reconstructed from a lost chat session. The original project
 
 ## Status
 
-M0 is complete. M1 (verified profile), M2 (discovery scraper), M4 (application
-preparation), and M5 (Playwright form assistance) are implemented on the backend
-and covered by tests; the ATS ingestion pipeline (`sync` / `discover` / `report`)
-is also available. None of them has a dashboard page yet — `frontend/src/App.tsx`
-is still the M0 health shell — and jobs are exported to CSV rather than persisted
-by the scraper. M3, M6, and M7 have not been started. See
-[`docs/MILESTONES.md`](docs/MILESTONES.md) for the authoritative status and
-acceptance criteria.
+M0 and M1 are complete. The dashboard has an Overview page (live health) and a Profile
+page (resume upload, suggested fields, editable verified facts, approved screening
+answers). M2 (discovery scraper), M4 (application preparation), and M5 (Playwright form
+assistance) are implemented on the backend and covered by tests; M2/M4/M5 have no React
+page yet, and jobs are exported to CSV rather than persisted by the scraper. The ATS
+ingestion pipeline (`sync` / `discover` / `report`) is also available. M3, M6, and M7
+have not been started. See [`docs/MILESTONES.md`](docs/MILESTONES.md) for the
+authoritative status and acceptance criteria.
 
 ## Requirements
 
@@ -268,8 +268,8 @@ local-job-agent/
 ## Data locations
 
 - Database: `data/job_app.db` (override with `LJA_DATABASE_URL`).
-- Uploaded resumes: `data/uploads/` (later milestone).
-- Generated documents: `data/generated/` (later milestone).
+- Uploaded resumes: `data/uploads/`.
+- Generated documents: `data/generated/`.
 - All of the above are local and gitignored.
 
 ## Safety invariants
@@ -291,5 +291,4 @@ These are non-negotiable and apply to every milestone:
 - [`docs/MILESTONES.md`](docs/MILESTONES.md) — milestone status and acceptance criteria.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — component boundaries and data flow.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — architectural decisions.
-- [`docs/NEXT_TASK.md`](docs/NEXT_TASK.md) — the next milestone prompt.
 - [`docs/ORIGINAL_SESSION.md`](docs/ORIGINAL_SESSION.md) — recovered chat transcript (reference only; code in it was never executed or saved).

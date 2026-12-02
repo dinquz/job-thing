@@ -67,6 +67,12 @@ class Resume(Base):
     mime_type: Mapped[str] = mapped_column(String(100), nullable=True)
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
 
+    # SHA-256 of the uploaded bytes. Used to detect duplicate uploads without
+    # re-parsing them. Nullable for rows created before schema version 2.
+    content_hash: Mapped[Optional[str]] = mapped_column(
+        String(64), nullable=True, index=True
+    )
+
     # Upload metadata
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
@@ -188,7 +194,11 @@ class VerifiedFact(Base):
     text_span_start: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     text_span_end: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 
-    # Verification metadata
+    # Verification metadata. ``verified`` means the user confirmed the value;
+    # extraction alone (regex or model) never sets it. ``source`` records where
+    # the value came from so the UI can separate parsed facts from typed ones.
+    verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    source: Mapped[str] = mapped_column(String(30), nullable=False, default="resume_text")
     verified_by_llm: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     verification_timestamp: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     llm_response_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)

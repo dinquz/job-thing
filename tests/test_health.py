@@ -29,5 +29,5 @@ def test_meta_reports_current_and_next_milestone(client: TestClient) -> None:
     response = client.get("/api/v1/meta")
     assert response.status_code == 200
     body = response.json()
-    assert body["milestone"].startswith("M0")
-    assert body["next_milestone"].startswith("M1")
+    assert body["milestone"].startswith("M1")
+    assert body["next_milestone"].startswith("M2")

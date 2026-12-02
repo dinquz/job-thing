@@ -90,3 +90,15 @@ Activity/error records live in SQLite (and optionally rotating local files), wit
 ## D-021 — Defer optional dependencies
 
 Core install is FastAPI/SQLAlchemy/Pydantic/httpx. Resume parsing extras (`pypdf`, `python-docx`) are installed at M1; Playwright at M5. Do not add a dependency before the milestone that needs it.
+
+## D-022 — Resume extraction suggests; the user applies
+
+M1 ingestion (2026-12-02): the uploaded bytes are always stored under `data/uploads/` and identified by
+SHA-256 `content_hash`; an exact duplicate is rejected with `409` instead of being stored twice. Text
+extraction and parsing run deterministically; a configured loopback model may fill gaps, but its output is
+Pydantic-validated and never overrides a deterministic value. Parsed fields are returned as suggestions
+(and differences as conflicts); the `applicant_profile` row is written only by an explicit `PUT
+/api/v1/profile`. Extracted facts start `verified = false` with `source = resume_text`; manual facts are
+`verified = true` with `source = manual`. Unreadable files are stored with `status = parse_failed` and
+warnings rather than producing invented data. Schema v2 is reached through idempotent additive `ALTER
+TABLE` steps in `init_db()` (D-007), so existing databases are upgraded in place.

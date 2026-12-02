@@ -7,6 +7,7 @@ are only usable when the user has explicitly approved them.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import uuid
 from datetime import datetime, timezone
@@ -467,6 +468,7 @@ def save_resume(
         file_path=str(destination),
         mime_type=mime_type or _mime_for(extension),
         file_size=len(content),
+        content_hash=hashlib.sha256(content).hexdigest(),
         uploaded_at=utcnow(),
     )
     session.add(resume)

@@ -17,14 +17,16 @@ There is no `docs/NEXT_TASK.md`; `docs/MILESTONES.md` is the source of truth for
 
 ## Current state
 
-Last verified 2026-11-28 on a fresh clone: `python -m pytest` → **287 passed, 2 skipped**
-(the skips are Playwright tests; the optional `browser` extra is not installed).
+Last verified 2026-12-02: `python -m pytest` → **305 passed, 2 skipped**
+(the skips are Playwright tests; the optional `browser` extra is not installed). `npm run build`
+in `frontend/` passes.
 
 - **M0** — complete: app factory, settings, SQLite init, health endpoint, dashboard shell, smoke tests, scripts.
-- **M1** — backend complete, **UI missing**: resume upload/parsing, verified profile, facts, screening answers,
-  and restart persistence are implemented (`backend/services/profile_service.py`, `resume_parser.py`,
-  `backend/api/v1/profile.py`, `milestone_1.py`) and covered by `tests/test_profile_and_apply.py`.
-  `frontend/src/App.tsx` is still the M0 health shell, so the profile page does not exist.
+- **M1** — complete: resume upload/parsing (PDF/DOCX/TXT/MD), duplicate detection, editable facts,
+  approved screening answers, restart persistence, and a dashboard Profile page. Logic lives in
+  `backend/services/resume_ingest.py`, `resume_parser.py`, `llm_client.py`, `profile_service.py`;
+  routes in `backend/api/v1/profile.py` and `milestone_1.py`; UI in `frontend/src/ProfilePage.tsx`.
+  Extracted values are suggestions and are never written to the profile automatically.
 - **M2** — core scraper delivered early: `backend/providers/job_sources.py`, the ATS adapters under
   `backend/providers/ats/`, `backend/services/job_scraper.py`, `scripts/scrape_jobs.py`, and
   `POST /api/v1/jobs/scrape`. Output is a CSV plus a seen-jobs registry. **Jobs are not persisted to SQLite
@@ -37,7 +39,7 @@ Last verified 2026-11-28 on a fresh clone: `python -m pytest` → **287 passed, 
   `backend/app/browser/`. No review UI. Tests skip without the `browser` extra.
 - **M6 / M7** — not started. No worker, queue, scheduler, or morning report.
 
-Do not describe M1/M2/M4/M5 as fully done while their UI is missing, and do not claim M3/M6/M7 exist.
+Do not describe M2/M4/M5 as fully done while their UI is missing, and do not claim M3/M6/M7 exist.
 
 Update `docs/MILESTONES.md` when a milestone is actually complete and verified.
 
@@ -94,12 +96,13 @@ backend/api/v1/applications.py  Application attempt endpoints (M4/M6 groundwork)
 backend/api/v1/router.py        v1 router aggregation
 backend/cli.py                  `jobpuller sync|discover|report` ATS ingestion CLI
 backend/schemas/                Pydantic API schemas (add per milestone)
-backend/services/               profile_service, resume_parser, job_scraper, search_policy,
-                                geo, application_service, ats_sync, form_mapping, browser_autofill
+backend/services/               profile_service, resume_parser, resume_ingest, llm_client,
+                                job_scraper, search_policy, geo, application_service,
+                                ats_sync, form_mapping, browser_autofill
 backend/providers/job_sources.py  Normalized JobPosting + public job feeds
 backend/providers/ats/          Per-ATS adapters (greenhouse, lever, ashby, workday, ...)
 backend/app/browser/            Playwright form assistance (M5); never submits
-frontend/src/                   React dashboard shell (App.tsx is still M0 health-only)
+frontend/src/                   React dashboard: Overview (health) + Profile (M1)
 tests/                          Backend tests with isolated temp DBs
 docs/                           Brief, architecture, milestones, decisions, recovered session
 scripts/                        Windows setup/run/test helpers, scrape/apply CLIs

@@ -33,12 +33,12 @@ The brief requires 14 components. Their homes:
 
 | # | Component | Location | Milestone | Status |
 |---|-----------|----------|-----------|--------|
-| 1 | Candidate Profile Service | `backend/services/candidate.py` | M1 | planned |
-| 2 | Resume Parsing Service | `backend/services/resume_parser.py` | M1 | planned |
-| 3 | Job Source Connectors | `backend/providers/` | M2 | planned |
+| 1 | Candidate Profile Service | `backend/services/profile_service.py`, `backend/services/resume_ingest.py` | M1 | implemented |
+| 2 | Resume Parsing Service | `backend/services/resume_parser.py`, `backend/services/resume_ingest.py` | M1 | implemented |
+| 3 | Job Source Connectors | `backend/providers/` | M2 | implemented (CSV + ATS CLI) |
 | 4 | Job Normalization and Deduplication | `backend/services/jobs.py` | M2 | planned |
 | 5 | Job Matching Engine | `backend/services/matching.py` | M3 | planned |
-| 6 | LLM Client | `backend/services/llm.py` | M3 | planned |
+| 6 | LLM Client | `backend/services/llm_client.py` | M1 | implemented (loopback only, optional) |
 | 7 | Resume and Cover Letter Generator | `backend/services/documents.py` | M4 | planned |
 | 8 | Screening Question Answer Generator | `backend/services/screening.py` | M4 | planned |
 | 9 | Application Workflow Manager | `backend/services/applications.py` | M5/M6 | planned |
@@ -53,9 +53,9 @@ Implemented today:
 - `backend/main.py` — app factory, lifespan, CORS, router mounting.
 - `backend/config/settings.py` — `LJA_*` settings, data/database path resolution.
 - `backend/database/` — declarative base, `schema_version`/`app_state` tables, engine/session factory, `init_db()`.
-- `backend/api/` — DB dependency, `/api/v1/health`, `/api/v1/meta`.
-- `frontend/` — React dashboard shell reading live health data.
-- `tests/` — smoke tests with isolated temporary SQLite databases.
+- `backend/api/` — DB dependency, health/meta, profile upload and facts (M1), job scrape/export (M2), applications.
+- `frontend/` — React dashboard: Overview (health) and Profile (M1) pages.
+- `tests/` — smoke, M1 ingestion/profile, and scraper tests with isolated temporary SQLite databases.
 
 ## Planned module layout
 
@@ -65,16 +65,18 @@ Add files as milestones need them; do not create empty stubs for everything up f
 backend/
   api/v1/
     health.py          implemented
-    candidates.py      M1: profile, resume upload/versioning, verified facts, answers
+    profile.py         implemented: M1 profile, resume upload/versioning, verified facts, answers
+    milestone_1.py     implemented: M1 candidate/resume/stat endpoints (compatibility)
     jobs.py            M2: import, list, detail, filters, discovery logs
     matches.py         M3: rank, explain, thresholds, cache invalidation
     documents.py       M4: generate, preview, edit, approve
     applications.py    M5/M6: workflow, review queue, status transitions
     worker.py          M7: start/pause/resume/stop, status, run history
   services/
-    llm.py             OpenAI-compatible client with validated structured output
-    resume_parser.py   PDF/DOCX text extraction and normalization
-    candidate.py       verified-fact storage and profile updates
+    llm_client.py      implemented: loopback-only OpenAI-compatible client, validated output
+    resume_parser.py   implemented: PDF/DOCX/text extraction and normalization
+    resume_ingest.py   implemented: parse → suggest → persist, duplicate detection
+    profile_service.py implemented: profile/facts persistence, no silent overwrite
     jobs.py            normalization, deduplication, persistence
     matching.py        deterministic filters + LLM relevance + explanations
     documents.py       resume/cover-letter generation with fact citation
@@ -99,17 +101,25 @@ backend/
 
 ## Data model plan
 
-Current tables:
+Current tables (schema version 2):
 
 - `schema_version` — one row, schema version integer.
 - `app_state` — key/value durable state used by tests and small flags.
+- `candidates` — current candidate snapshot (contact, role, experience, education).
+- `resumes` — uploaded files with path, size, MIME type, and `content_hash` (SHA-256).
+- `verified_facts` — extracted/manual facts with `verified` and `source`.
+- `screening_answers` — stored answers with an explicit `approved` flag.
+- `applicant_profile` — the user-edited profile that drives form filling.
+- `jobs`, `application_attempts`, `resume_parsing_status` — earlier groundwork.
+
+Schema changes are additive: `init_db()` applies idempotent `ALTER TABLE` steps for older databases
+(see D-007) and then updates the version row.
 
 Planned tables (final names may be refined per milestone; document changes):
 
 | Milestone | Tables |
 |-----------|--------|
-| M1 | `candidates`, `resumes`, `resume_versions`, `candidate_facts`, `employment_history`, `education`, `certifications`, `skills`, `screening_answers` |
-| M2 | `jobs`, `job_sources`, `job_discovery_runs`, `job_discovery_errors` |
+| M2 | `job_sources`, `job_discovery_runs`, `job_discovery_errors` |
 | M3 | `job_matches` (scores, explanations, filter failures, cache keys) |
 | M4 | `generated_documents`, `application_packages`, `package_answers`, `package_unknowns` |
 | M5 | `application_attempts`, `form_field_mappings`, `browser_diagnostics` |
@@ -134,11 +144,14 @@ Rules:
 - Errors include a human-readable `detail`. Do not leak secrets, cookies, tokens, or full document contents.
 - The health endpoint never calls the LLM; it reports configuration only.
 
-## LLM client rules (from M3 onward)
+## LLM client rules (from M1 onward)
 
 - OpenAI-compatible chat completions over HTTP to `LJA_LLM_BASE_URL`.
+- The base URL must resolve to a loopback host (`127.0.0.1`, `localhost`, `::1`); anything else
+  raises `LLMEndpointNotLocal` before a request is made.
 - Use `httpx`; no vendor SDK.
-- Pydantic-validate every structured response. A schema failure is a normal, reported error, not a silent fallback.
+- Pydantic-validate every structured response. A schema failure is a normal, reported error; the
+  deterministic parser is used and the UI shows a warning, never a fabricated fact.
 - Timeouts, one bounded retry policy, and clear diagnostics when the server is down or the model is not loaded.
 - Never log prompts containing candidate data by default.
 - Prefer deterministic logic for hard constraints, deduplication, thresholds, and anything that must be reproducible.
