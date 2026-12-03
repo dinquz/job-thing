@@ -57,6 +57,7 @@ def _posting_payload(posting: JobPosting) -> dict[str, Any]:
         "tags": list(posting.tags),
         "salary_min": posting.salary_min,
         "salary_max": posting.salary_max,
+        "salary_text": posting.salary_text,
         "job_id": posting.job_id,
         "employment_type": posting.employment_type,
         "workplace_type": posting.workplace_type,
@@ -69,6 +70,8 @@ def _posting_payload(posting: JobPosting) -> dict[str, Any]:
 
 
 def _salary_text(posting: JobPosting) -> str:
+    if posting.salary_text and posting.salary_text.strip():
+        return posting.salary_text.strip()[:1000]
     if posting.salary_min is None and posting.salary_max is None:
         return ""
     span = f"{posting.salary_min or ''}-{posting.salary_max or ''}".strip("-")

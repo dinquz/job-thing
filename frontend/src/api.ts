@@ -197,6 +197,106 @@ export type JobImportResponse = {
   jobs: JobRecord[]
 }
 
+export type MatchPreferences = {
+  min_score: number
+  remote_only: boolean
+  workplace_types: string[]
+  locations: string[]
+  employment_types: string[]
+  required_keywords: string[]
+  excluded_keywords: string[]
+  included_companies: string[]
+  excluded_companies: string[]
+  min_salary: number | null
+  max_seniority: string
+}
+
+export type MatchReason = {
+  code: string
+  label: string
+  severity: 'reject' | 'downrank' | 'info' | string
+  detail: string
+}
+
+export type QualificationMatch = {
+  qualification: string
+  status: string
+  evidence: string
+}
+
+export type MatchJobSummary = {
+  id: number
+  title: string
+  company: string
+  location: string
+  remote: boolean
+  workplace_type: string
+  employment_type: string
+  salary: string
+  url: string
+  source: string
+  posted_at: string | null
+  is_open: boolean
+}
+
+export type JobMatch = {
+  job_id: number
+  job: MatchJobSummary
+  status: 'eligible' | 'below_threshold' | 'ineligible' | 'error' | 'unmatched' | string
+  eligibility: string
+  recommended: boolean
+  score: number | null
+  rule_score: number | null
+  model_score: number | null
+  min_score: number | null
+  explanation: string
+  reasons: MatchReason[]
+  required_qualifications: string[]
+  preferred_qualifications: string[]
+  confirmed: QualificationMatch[]
+  missing_required: QualificationMatch[]
+  missing_preferred: QualificationMatch[]
+  unknown: QualificationMatch[]
+  concerns: string[]
+  relevant_experience: string[]
+  skill_matches: string[]
+  seniority: {
+    job_level?: string
+    job_level_label?: string
+    candidate_level?: string
+    candidate_level_label?: string
+    years_required?: number | null
+    years_experience?: number | null
+  }
+  model_used: boolean
+  model_error: string
+  engine_version: string
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type MatchListResponse = {
+  matches: JobMatch[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export type MatchRunError = {
+  job_id: number
+  title: string
+  company: string
+  error: string
+}
+
+export type MatchRunResult = {
+  matches: JobMatch[]
+  errors: MatchRunError[]
+  requested: number
+  computed: number
+  error_count: number
+}
+
 export type ScrapeResult = {
   csv_path: string
   total_fetched: number
@@ -381,5 +481,57 @@ export function runScrape(payload: Record<string, unknown> = {}): Promise<Scrape
   return request<ScrapeResult>('/jobs/scrape', {
     method: 'POST',
     body: JSON.stringify(payload),
+  })
+}
+
+export async function fetchMatchPreferences(): Promise<MatchPreferences> {
+  const payload = await request<{ preferences: MatchPreferences }>('/matches/preferences')
+  return payload.preferences
+}
+
+export async function saveMatchPreferences(
+  preferences: MatchPreferences,
+): Promise<MatchPreferences> {
+  const payload = await request<{ preferences: MatchPreferences }>('/matches/preferences', {
+    method: 'PUT',
+    body: JSON.stringify(preferences),
+  })
+  return payload.preferences
+}
+
+export function fetchMatches(
+  params: {
+    status?: string
+    min_score?: number
+    include_unmatched?: boolean
+    limit?: number
+    offset?: number
+  } = {},
+): Promise<MatchListResponse> {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === '') continue
+    search.set(key, String(value))
+  }
+  const text = search.toString()
+  return request<MatchListResponse>(`/matches${text ? `?${text}` : ''}`)
+}
+
+export function runMatches(
+  payload: { limit?: number; force?: boolean; use_model?: boolean } = {},
+): Promise<MatchRunResult> {
+  return request<MatchRunResult>('/matches/run', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchMatch(jobId: number): Promise<JobMatch> {
+  return request<JobMatch>(`/matches/${jobId}`)
+}
+
+export function computeMatch(jobId: number, force = false): Promise<JobMatch> {
+  return request<JobMatch>(`/matches/${jobId}?force=${force ? 'true' : 'false'}`, {
+    method: 'POST',
   })
 }

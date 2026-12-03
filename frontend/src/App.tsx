@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import DashboardPage from './DashboardPage'
 import JobsPage from './JobsPage'
+import MatchesPage from './MatchesPage'
 import ProfilePage from './ProfilePage'
 
-type View = 'overview' | 'profile' | 'jobs'
+type View = 'overview' | 'profile' | 'jobs' | 'matches'
 
 const TABS: { id: View; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'profile', label: 'Profile' },
   { id: 'jobs', label: 'Jobs' },
+  { id: 'matches', label: 'Matches' },
 ]
 
 export default function App() {
@@ -55,8 +57,10 @@ export default function App() {
           <DashboardPage />
         ) : view === 'profile' ? (
           <ProfilePage />
-        ) : (
+        ) : view === 'jobs' ? (
           <JobsPage />
+        ) : (
+          <MatchesPage />
         )}
 
         <footer className="footer">

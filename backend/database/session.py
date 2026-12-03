@@ -10,7 +10,7 @@ from ..config.settings import Settings
 from .base import Base
 from .models import SchemaVersion
 
-CURRENT_SCHEMA_VERSION = 3
+CURRENT_SCHEMA_VERSION = 4
 
 # Additive columns introduced after the first release. ``create_all`` only
 # creates missing tables, so existing databases need an explicit ALTER. Each

@@ -459,4 +459,88 @@ class JobDiscoveryError(Base):
     run: Mapped["JobDiscoveryRun"] = relationship(back_populates="errors")
 
 
+class MatchPreferences(Base):
+    """User-adjustable matching thresholds and preferences (M3).
+
+    A single row (``id = 1``) mirrors :class:`ApplicantProfile`.  List fields are
+    stored as JSON text so the table stays additive and easy to inspect.
+    """
+
+    __tablename__ = "match_preferences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False, default=1)
+
+    min_score: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    remote_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    workplace_types_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    locations_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    employment_types_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    required_keywords_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    excluded_keywords_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    included_companies_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    excluded_companies_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+
+    min_salary: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    max_seniority: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )
+
+
+class JobMatch(Base):
+    """Cached, explainable match for one job.
+
+    The row is keyed by ``job_id`` and stores the input hash used to build it.
+    A profile, preference, or job-content change produces a different hash, so
+    the next request recomputes instead of serving a stale explanation.  The
+    deterministic eligibility result is stored separately from the model score:
+    an ineligible job is always ineligible, no matter what the model says.
+    """
+
+    __tablename__ = "job_matches"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("jobs.id"), nullable=False, unique=True, index=True
+    )
+
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="eligible", index=True)
+    eligibility: Mapped[str] = mapped_column(String(20), nullable=False, default="eligible")
+    recommended: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+
+    score: Mapped[int] = mapped_column(Integer, nullable=False, default=0, index=True)
+    rule_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    model_score: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    min_score: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+
+    explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    reasons_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    required_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    preferred_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    confirmed_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    missing_required_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    missing_preferred_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    unknown_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    concerns_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    relevant_experience_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    skill_matches_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    seniority_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+
+    model_used: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    model_error: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    model_response_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+
+    input_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="", index=True)
+    engine_version: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )
+
+    job: Mapped["Job"] = relationship(lazy="joined")
+
+
 # End of models

@@ -37,7 +37,7 @@ The brief requires 14 components. Their homes:
 | 2 | Resume Parsing Service | `backend/services/resume_parser.py`, `backend/services/resume_ingest.py` | M1 | implemented |
 | 3 | Job Source Connectors | `backend/providers/` | M2 | implemented (feeds, ATS, manual URL, local JSON) |
 | 4 | Job Normalization and Deduplication | `backend/services/job_store.py` | M2 | implemented |
-| 5 | Job Matching Engine | `backend/services/matching.py` | M3 | planned |
+| 5 | Job Matching Engine | `backend/services/matching.py`, `backend/services/match_llm.py` | M3 | implemented |
 | 6 | LLM Client | `backend/services/llm_client.py` | M1 | implemented (loopback only, optional) |
 | 7 | Resume and Cover Letter Generator | `backend/services/documents.py` | M4 | planned |
 | 8 | Screening Question Answer Generator | `backend/services/screening.py` | M4 | planned |
@@ -45,7 +45,7 @@ The brief requires 14 components. Their homes:
 | 10 | Browser Automation Adapters | `backend/browser/` | M5 | planned |
 | 11 | Application Tracking Service | `backend/services/tracking.py` | M6 | planned |
 | 12 | Scheduler and Background Worker | `backend/worker/` | M7 | planned |
-| 13 | Local Dashboard | `frontend/src/` | all | Overview, Profile, Jobs |
+| 13 | Local Dashboard | `frontend/src/` | all | Overview, Profile, Jobs, Matches |
 | 14 | Audit Logging and Error Recovery | `backend/services/audit.py` | all | planned |
 
 Implemented today:
@@ -53,9 +53,11 @@ Implemented today:
 - `backend/main.py` — app factory, lifespan, CORS, router mounting.
 - `backend/config/settings.py` — `LJA_*` settings, data/database path resolution.
 - `backend/database/` — declarative base, `schema_version`/`app_state` tables, engine/session factory, `init_db()`.
-- `backend/api/` — DB dependency, health/meta, profile upload and facts (M1), job scrape/import/list/detail/logs (M2), applications.
-- `frontend/` — React dashboard: Overview (health), Profile (M1), and Jobs (M2) pages.
-- `tests/` — smoke, M1 ingestion/profile, scraper, and M2 job-discovery tests with isolated temporary SQLite databases.
+- `backend/api/` — DB dependency, health/meta, profile upload and facts (M1), job scrape/import/list/detail/logs (M2), matches/preferences (M3), applications.
+- `backend/services/matching.py` — deterministic eligibility/qualification rules, score, cache hash, persistence, ranking (M3).
+- `backend/services/match_llm.py` — validated local-model relevance assessment used only after the deterministic rules pass (M3).
+- `frontend/` — React dashboard: Overview (health), Profile (M1), Jobs (M2), and Matches (M3) pages.
+- `tests/` — smoke, M1 ingestion/profile, scraper, M2 job-discovery, and M3 matching tests with isolated temporary SQLite databases.
 
 ## Planned module layout
 
@@ -68,7 +70,7 @@ backend/
     profile.py         implemented: M1 profile, resume upload/versioning, verified facts, answers
     milestone_1.py     implemented: M1 candidate/resume/stat endpoints (compatibility)
     jobs.py            implemented: M2 import, list, detail, filters, discovery logs
-    matches.py         M3: rank, explain, thresholds, cache invalidation
+    matches.py         implemented: M3 preferences, run, per-job compute, ranked list
     documents.py       M4: generate, preview, edit, approve
     applications.py    M5/M6: workflow, review queue, status transitions
     worker.py          M7: start/pause/resume/stop, status, run history
@@ -78,7 +80,8 @@ backend/
     resume_ingest.py   implemented: parse → suggest → persist, duplicate detection
     profile_service.py implemented: profile/facts persistence, no silent overwrite
     job_store.py       implemented: normalized upsert, dedupe, filters, discovery runs
-    matching.py        deterministic filters + LLM relevance + explanations
+    matching.py        implemented: deterministic filters/evidence + validated LLM relevance
+    match_llm.py       implemented: strict local-model match-assessment schema
     documents.py       resume/cover-letter generation with fact citation
     screening.py       approved answers only; explicit unknowns
     applications.py    state machine and duplicate prevention
@@ -102,7 +105,7 @@ backend/
 
 ## Data model plan
 
-Current tables (schema version 3):
+Current tables (schema version 4):
 
 - `schema_version` — one row, schema version integer.
 - `app_state` — key/value durable state used by tests and small flags.
@@ -115,6 +118,13 @@ Current tables (schema version 3):
   normalized `url_key` fallback), with open/closed tracking and source metadata.
 - `job_discovery_runs` / `job_discovery_errors` — one row per import/scrape and
   its readable per-source failures, so an empty job list is explainable.
+- `match_preferences` — singleton (id 1) thresholds and hard filters: minimum score, remote/workplace,
+  locations, employment types, required/excluded keywords, included/excluded companies, minimum salary,
+  seniority ceiling.
+- `job_matches` — one row per job (unique `job_id`), with status/eligibility/recommended flags, rule and
+  model scores, structured reasons, confirmed/missing/unknown qualifications, concerns, relevant
+  experience, seniority, model metadata, `input_hash`, and `engine_version`. The input hash covers the
+  profile snapshot, job content, preferences, and engine version, so any change invalidates the cache.
 - `application_attempts`, `resume_parsing_status` — earlier groundwork.
 
 Schema changes are additive: `init_db()` applies idempotent `ALTER TABLE` steps for older databases
@@ -125,7 +135,7 @@ Planned tables (final names may be refined per milestone; document changes):
 | Milestone | Tables |
 |-----------|--------|
 | M2 | **delivered:** `jobs` (+ `url_key`, qualifications, date/workplace fields), `job_discovery_runs`, `job_discovery_errors` |
-| M3 | `job_matches` (scores, explanations, filter failures, cache keys) |
+| M3 | **delivered:** `match_preferences`, `job_matches` (scores, explanations, filter failures, cache keys) |
 | M4 | `generated_documents`, `application_packages`, `package_answers`, `package_unknowns` |
 | M5 | `application_attempts`, `form_field_mappings`, `browser_diagnostics` |
 | M6 | `application_status_events`, `follow_ups` |

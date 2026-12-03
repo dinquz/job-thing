@@ -6,15 +6,21 @@ This repository was reconstructed from a lost chat session. The original project
 
 ## Status
 
-M0, M1, and M2 are complete. The dashboard has an Overview page (live health), a Profile
+M0, M1, M2, and M3 are complete. The dashboard has an Overview page (live health), a Profile
 page (resume upload, suggested fields, editable verified facts, approved screening
-answers), and a Jobs page (manual URL / local-JSON import, search and filters, job detail,
-and discovery logs). Jobs are persisted and deduplicated in SQLite; the feed scrape still
-writes a CSV as well. M4 (application preparation) and M5 (Playwright form assistance)
-are implemented on the backend and covered by tests but have no React page yet. The ATS
-ingestion pipeline (`sync` / `discover` / `report`) is also available. M3, M6, and M7
-have not been started. See [`docs/MILESTONES.md`](docs/MILESTONES.md) for the
-authoritative status and acceptance criteria.
+answers), a Jobs page (manual URL / local-JSON import, search and filters, job detail,
+and discovery logs), and a Matches page. Matching applies hard eligibility rules first
+(authorization, workplace, location, employment type, salary, keywords, companies,
+seniority ceiling) and only then asks the optional local model for relevance; the model's
+output is validated and can never rescue a rejected job or invent a qualification. Every
+match stores confirmed/missing/unknown evidence and reasons, and is cached under an input
+hash that changes when the profile, job, or preferences change. Jobs and matches are
+persisted in SQLite; the feed scrape still writes a CSV as well. M4 (application
+preparation) and M5 (Playwright form assistance) are implemented on the backend and covered
+by tests but have no React page yet. The ATS ingestion pipeline (`sync` / `discover` /
+`report`) is also available. M6 and M7 have not been started. See
+[`docs/MILESTONES.md`](docs/MILESTONES.md) for the authoritative status and acceptance
+criteria.
 
 ## Requirements
 
@@ -69,6 +75,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\dev-frontend.ps1
 - Frontend: http://127.0.0.1:5173
 
 The frontend proxies `/api/*` to the backend, so no CORS workaround is needed in development.
+
+### Matching dashboard (M3)
+
+Open the **Matches** tab after saving a profile and importing jobs. Set the hard filters and minimum
+score, then choose **Compute matches**. The list is ranked best-first; selecting a job shows the rule
+score, any model score, hard rejections, downrank reasons, and confirmed/missing/unknown qualification
+evidence. Rules run before the model, and a failed hard constraint always shows as `ineligible` with
+score `0`. Matches persist in SQLite and recompute automatically when the profile, job, or preferences
+change. API: `GET/PUT /api/v1/matches/preferences`, `POST /api/v1/matches/run`,
+`POST /api/v1/matches/{job_id}`, `GET /api/v1/matches/{job_id}`, `GET /api/v1/matches`.
 
 ### ATS ingestion CLI
 

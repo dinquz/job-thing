@@ -11,7 +11,7 @@ import json
 from typing import Any
 from urllib.parse import urljoin
 
-from backend.providers.ats.base import clean_html, looks_remote, parse_datetime
+from backend.providers.ats.base import clean_html, looks_remote, parse_datetime, salary_text
 from backend.providers.ats.jsonld import (
     _iter_jobpostings,
     _place_text,
@@ -83,6 +83,7 @@ def jobposting_to_posting(data: dict[str, Any], page_url: str) -> JobPosting | N
         employment_type=str(employment or "").strip(),
         salary_min=None,
         salary_max=None,
+        salary_text=salary_text(data.get("baseSalary")),
         job_id=job_id,
         workplace_type=workplace,
         required_qualifications=_requirements_text(

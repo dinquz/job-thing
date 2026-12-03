@@ -127,3 +127,29 @@ Local JSON import requires company + title and a URL or stable id, reports per-r
 stores valid rows even when siblings fail. Every run is written with counts and readable errors, so a
 partial or empty result is explainable and one failing source never aborts the batch. No auth,
 CAPTCHA, rate-limit, or anti-bot circumvention was added.
+
+## D-025 — Deterministic rules own eligibility; the model only interprets relevance
+
+M3 matching (2026-12-03): `backend/services/matching.py` applies hard eligibility rules
+(authorization/sponsorship/citizenship/clearance, remote/workplace, location, employment type,
+minimum salary, required/excluded keywords with word-boundary and negation awareness, included/excluded
+companies, seniority ceiling) before the model is consulted. A hard failure forces
+`eligibility="ineligible"` and `score=0`; the model is not called and cannot rescue it. A missing
+required qualification is a downrank and an explicit concern, not a silent rejection, so the user can
+judge it. Qualification evidence is labelled `confirmed` (profile evidence found), `missing` (no
+evidence), or `unknown` (generic requirement that cannot be checked). Skill and title overlap,
+confirmed required/preferred coverage, seniority, and experience gaps produce the deterministic rule
+score. When a loopback model is configured, its validated relevance score is blended as
+`round(rule_score * 0.7 + model_score * 0.3)`, so it can influence ranking but never override a rule.
+
+## D-026 — Match cache keys on inputs, not wall time
+
+M3 matching (2026-12-03): each `job_matches` row stores `input_hash` over the profile snapshot
+(profile, approved answers, verified facts), the job's match-relevant content, the preferences, and
+`MATCH_ENGINE_VERSION`. A cached row is reused only when the hash still matches, so editing the profile
+or job description, changing preferences, or upgrading the engine recomputes automatically. Rankings
+live in SQLite and survive restarts. Model output is validated against the strict
+`MatchAssessment` schema; malformed output raises `LLMOutputInvalid`, the API returns `502`, and the row
+is stored with `status="error"` rather than a fabricated score. Model-claimed qualifications that are
+not in the job's extracted list are dropped, a "confirmed" claim without deterministic evidence is
+overridden, and experience notes with no profile grounding are discarded.

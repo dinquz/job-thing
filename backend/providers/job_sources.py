@@ -213,6 +213,10 @@ class JobPosting:
     tags: list[str] = field(default_factory=list)
     salary_min: float | None = None
     salary_max: float | None = None
+    # Source's own salary text when it cannot be reduced to min/max numbers
+    # (for example a local JSON ``salary`` string).  Kept verbatim so the
+    # matching engine can parse a range without inventing one.
+    salary_text: str = ""
     # Qualifications when the source states them. Empty means "not provided".
     required_qualifications: str = ""
     preferred_qualifications: str = ""

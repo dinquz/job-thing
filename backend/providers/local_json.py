@@ -143,6 +143,7 @@ def row_to_posting(row: dict[str, Any]) -> tuple[JobPosting | None, list[ImportI
         workplace_type=workplace,
         salary_min=None,
         salary_max=None,
+        salary_text=_salary(row),
         required_qualifications=_text(
             row, "required_qualifications", "requirements", "qualifications"
         ),

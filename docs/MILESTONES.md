@@ -8,15 +8,15 @@ Authoritative status for the reconstruction. The original milestone prompts are 
 | M0 | Scaffold, configuration, SQLite, health check, dashboard shell, smoke tests, Windows scripts | **Complete** |
 | M1 | Resume ingestion and verified candidate profile | **Complete** |
 | M2 | Job discovery, normalization, deduplication | **Complete** |
-| M3 | Explainable matching engine | Not started |
+| M3 | Explainable matching engine | **Complete** |
 | M4 | Application material preparation | **Backend complete; preview/edit UI pending** |
 | M5 | Playwright form assistance (stop before submission) | **Backend complete; review UI pending** |
 | M6 | Application tracking and review queue | Not started |
 | M7 | Persistent worker and morning report | Not started |
 
-`frontend/src/App.tsx` has an Overview (M0 health) page, a Profile (M1) page, and a Jobs (M2) page.
-M4/M5 still have no dashboard pages; those milestones are marked complete only where the API exists and
-is covered by passing tests.
+`frontend/src/App.tsx` has an Overview (M0 health) page, a Profile (M1) page, a Jobs (M2) page, and a
+Matches (M3) page. M4/M5 still have no dashboard pages; those milestones are marked complete only where
+the API exists and is covered by passing tests.
 
 ## Verification log
 
@@ -33,6 +33,7 @@ Record real command output here. Do not mark a milestone complete without it.
 | 2026-11-28 | Fresh-clone baseline + job-route DB fix | `python -m pytest` → **287 passed, 2 skipped** (both skips need the optional `browser` extra). Fixed `/api/v1/jobs/scrape` and `/jobs/exports` opening their own engine from the cached global `get_settings()`, which pointed tests at the real `data/job_app.db` and failed with `no such table: candidates`; both now use `Depends(get_db)` + `request.app.state.settings`, with a regression test. Declared `email-validator` (required by `EmailStr`) and made `scripts/setup.ps1` install the `resume` extra. |
 | 2026-12-02 | M1 complete | `python -m pytest` → **305 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 1.05s** (32 modules). Live smoke against `uvicorn` + `vite`: health `200`, upload parsed 19 fields with no warnings, duplicate upload `409`, profile save cleared `missing_for_apply`, screening approval persisted. Temp DB and uploads removed afterwards. |
 | 2026-12-02 | M2 complete | `python -m pytest` → **332 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 0.88s** (33 modules). Live smoke against `uvicorn` with a temp DB: local JSON import returned `201` (`stored_new=1`, duplicate URL/tracking params merged), `GET /jobs?q=engineer` returned 1 row, job detail returned the stored qualification, discovery log listed the `local_json` run, and a private/loopback URL import was rejected with `422` without fetching. Temp DB removed afterwards. |
+| 2026-12-03 | M3 complete | `python -m pytest` → **348 passed, 2 skipped** (same Playwright skips). `npm run build` in `frontend/` → **built in 1.05s** (34 modules). Live smoke against `uvicorn` with a temp DB and the model disabled: profile saved, two jobs imported, preferences saved, `POST /matches/run` computed 2 matches with 0 errors, ranked scores `[63, 22]`, single match returned `eligible` with `Kubernetes` in `missing_required`, and `GET /applications` stayed empty (no auto-apply). Temp DB removed afterwards. |
 | 2026-11-17 | Evidence-audited rerun + test time-bomb fix | Funnel now records per-bucket exclusion evidence samples (`excluded_examples` in the audit report + console) so every exclusion is auditable. Fixed `test_seen_store_gets_only_exported_listings` regression: root cause was a frozen fixture clock (`NOW = Nov 16 12:00Z`) drifting into the real past, so a 2h-old fixture became ~29h old by wall clock; `run_scrape` now accepts a pinned `now` (threaded to `filter_and_rank`, `write_csv`, `ran_at`) and all four pipeline tests pin it — also defused two latent time-bombs in neighboring tests. Fresh run: 6,968 fetched (ashby 1,000 / greenhouse 4,778 / lever 390 / workday 800, zero failed targets, no rate-limit errors); funnel: 2 no title/URL, 6,625 too old, 272 not remote, 24 hybrid, 12 seniority, 16 non-US remote, 0 geo-unverified, 0 dupes → **17 verified US-remote rows** (`verified_remote_72h_2026-11-17_1531.csv`: greenhouse 16, ashby 1, lever 0, workday 0). Workday zero explained with data: NVIDIA detail enrichment succeeded this run (6/6 descriptions + explicit start dates, no conflicts) and every in-window Workday remote candidate is explicitly non-US (Germany/Poland/UK/Vietnam among samples; 1 UK Account Manager also seniority-excluded); NVIDIA's US-remote postings in the newest 400 are all 4–12 days old; Intel's only in-window remote posting is Malaysia. Validator green; **100 tests passed** |
 
 ---
@@ -297,6 +298,12 @@ Acceptance criteria:
 
 ## M3 — Explainable matching engine
 
+**Status (2026-12-03): complete.** Backend in `backend/services/matching.py` and
+`backend/services/match_llm.py`, routes in `backend/api/v1/matches.py`, dashboard in
+`frontend/src/MatchesPage.tsx`. Deterministic rules own hard eligibility and qualification evidence;
+the local model only interprets relevance and its output is validated and reconciled. Matches are
+cached under an input hash over the profile snapshot, job content, preferences, and engine version.
+
 Goal: rank jobs with deterministic eligibility plus local-LLM relevance, and explain every decision.
 
 Deliverables:
@@ -311,14 +318,20 @@ Deliverables:
 
 Acceptance criteria:
 
-- [ ] A failed hard constraint cannot be rescued by a high model score.
-- [ ] Model output is validated; malformed output is an explicit error.
-- [ ] The model cannot invent qualifications or mark a missing requirement as met.
-- [ ] Confirmed facts, unknown information, and concerns are visibly distinct.
-- [ ] Changing the profile or job description invalidates the cached match.
-- [ ] Rankings persist across restarts.
-- [ ] Tests cover missing requirements, misleading keyword matches, conflicting preferences, malformed model output, and determinism where rules apply.
-- [ ] No automatic applications.
+- [x] A failed hard constraint cannot be rescued by a high model score.
+- [x] Model output is validated; malformed output is an explicit error.
+- [x] The model cannot invent qualifications or mark a missing requirement as met.
+- [x] Confirmed facts, unknown information, and concerns are visibly distinct.
+- [x] Changing the profile or job description invalidates the cached match.
+- [x] Rankings persist across restarts.
+- [x] Tests cover missing requirements, misleading keyword matches, conflicting preferences, malformed model output, and determinism where rules apply.
+- [x] No automatic applications.
+
+Known limitations: the local model is optional, so without a configured loopback endpoint the score is
+the deterministic rule score; description qualification extraction is deliberately conservative (it
+reads explicit requirement/preferred headings and bullet lines, not prose inference); salary parsing
+handles annual and hourly ranges but not equity or bonus; and the batch run covers the newest 100 open
+jobs per request.
 
 ---
 

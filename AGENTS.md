@@ -17,7 +17,7 @@ There is no `docs/NEXT_TASK.md`; `docs/MILESTONES.md` is the source of truth for
 
 ## Current state
 
-Last verified 2026-12-02: `python -m pytest` → **332 passed, 2 skipped**
+Last verified 2026-12-03: `python -m pytest` → **348 passed, 2 skipped**
 (the skips are Playwright tests; the optional `browser` extra is not installed). `npm run build`
 in `frontend/` passes.
 
@@ -33,14 +33,18 @@ in `frontend/` passes.
   `POST /api/v1/jobs/scrape`, `POST /api/v1/jobs/import/url`, `POST /api/v1/jobs/import/json`,
   `GET /api/v1/jobs`, `GET /api/v1/jobs/{id}`, `GET /api/v1/jobs/discovery/runs`. UI in
   `frontend/src/JobsPage.tsx`. Jobs persist in SQLite; the CSV export remains for the feed scrape.
-- **M3** — not started. There is no matching engine; scraping uses lexical keyword scoring only.
+- **M3** — complete: `backend/services/matching.py` (deterministic eligibility filters, qualification
+  evidence, skill/seniority scoring, cache invalidation, persistence) and `backend/services/match_llm.py`
+  (validated local-model relevance). Routes in `backend/api/v1/matches.py`; UI in
+  `frontend/src/MatchesPage.tsx`. Hard rules own eligibility; the model cannot rescue a failed
+  constraint or invent evidence. Matches persist in `job_matches`; preferences in `match_preferences`.
 - **M4** — backend only: `backend/services/application_service.py` generates materials from verified facts.
   No preview/edit UI.
 - **M5** — backend only: Playwright session, form analysis, and fill-without-submit live in
   `backend/app/browser/`. No review UI. Tests skip without the `browser` extra.
 - **M6 / M7** — not started. No worker, queue, scheduler, or morning report.
 
-Do not describe M2/M4/M5 as fully done while their UI is missing, and do not claim M3/M6/M7 exist.
+Do not describe M4/M5 as fully done while their UI is missing, and do not claim M6/M7 exist.
 
 Update `docs/MILESTONES.md` when a milestone is actually complete and verified.
 
@@ -87,6 +91,7 @@ backend/database/base.py        SQLAlchemy DeclarativeBase
 backend/database/models.py      ORM models: schema_version, app_state, candidates, resumes,
                                 verified_facts, screening_answers, applicant_profile, jobs,
                                 job_discovery_runs, job_discovery_errors,
+                                match_preferences, job_matches,
                                 application_attempts, resume_parsing_status
 backend/database/session.py     Engine/session creation and init_db()
 backend/api/deps.py             FastAPI dependencies (DB session)
@@ -94,20 +99,21 @@ backend/api/v1/health.py        /api/v1/health and /api/v1/meta
 backend/api/v1/profile.py       Candidate profile, resumes, screening answers (M1)
 backend/api/v1/milestone_1.py   Resume upload/profile response schemas (M1)
 backend/api/v1/jobs.py          M2 import/list/detail/logs + scrape/export routes
+backend/api/v1/matches.py       M3 preferences, run, per-job compute, ranked list
 backend/api/v1/applications.py  Application attempt endpoints (M4/M6 groundwork)
 backend/api/v1/router.py        v1 router aggregation
 backend/cli.py                  `jobpuller sync|discover|report` ATS ingestion CLI
 backend/schemas/                Pydantic API schemas (add per milestone)
 backend/services/               profile_service, resume_parser, resume_ingest, llm_client,
-                                job_scraper, job_store, search_policy, geo, application_service,
-                                ats_sync, form_mapping, browser_autofill
+                                job_scraper, job_store, matching, match_llm, search_policy, geo,
+                                application_service, ats_sync, form_mapping, browser_autofill
 backend/providers/job_sources.py  Normalized JobPosting + public job feeds
 backend/providers/importing.py  Import interface, URL normalization, fingerprinting
 backend/providers/manual_url.py   Manual public-URL import (robots.txt + JSON-LD)
 backend/providers/local_json.py   Local structured JSON import
 backend/providers/ats/          Per-ATS adapters (greenhouse, lever, ashby, workday, ...)
 backend/app/browser/            Playwright form assistance (M5); never submits
-frontend/src/                   React dashboard: Overview (health) + Profile (M1) + Jobs (M2)
+frontend/src/                   React dashboard: Overview (health) + Profile (M1) + Jobs (M2) + Matches (M3)
 tests/                          Backend tests with isolated temp DBs
 docs/                           Brief, architecture, milestones, decisions, recovered session
 scripts/                        Windows setup/run/test helpers, scrape/apply CLIs
