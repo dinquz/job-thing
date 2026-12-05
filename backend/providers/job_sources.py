@@ -898,7 +898,7 @@ class WorkdaySource(JobSource):
                     source=site.label,
                     title=str(row.get("title") or "").strip(),
                     company=site.tenant,
-                    url=f"https://{site.host}/en/{site.site}{external_path}" if external_path else "",
+                    url=f"https://{site.host}/{site.site}{external_path}" if external_path else "",
                     location=location,
                     # A US+Remote facet result is remote by construction.
                     # Without facets, fall back to the location text.
@@ -919,8 +919,15 @@ class WorkdaySource(JobSource):
 
     @staticmethod
     def detail_parts(url: str) -> tuple[str, str, str] | None:
-        """Return ``(host, site, externalPath)`` from a Workday posting URL."""
-        match = re.match(r"^https://([^/]+)/en/([^/]+)/(.+)$", (url or "").strip())
+        """Return ``(host, site, externalPath)`` from a Workday posting URL.
+
+        Accepts both the public form ``https://{host}/{site}{path}`` and the
+        older locale-prefixed form ``https://{host}/en/{site}{path}``.
+        """
+        match = re.match(
+            r"^https://([^/]+)/(?:[A-Za-z]{2}(?:-[A-Za-z]{2})?/)?([^/]+)/(.+)$",
+            (url or "").strip(),
+        )
         if not match:
             return None
         return match.group(1), match.group(2), match.group(3)

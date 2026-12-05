@@ -89,8 +89,8 @@ class WorkdayProvider(AtsProvider):
                         location=location,
                         remote=looks_remote(location),
                         posted_at=_posted_on(row.get("postedOn")),
-                        url=f"https://{board.host}/en/{board.site}{path}" if path else "",
-                        apply_url=f"https://{board.host}/en/{board.site}{path}" if path else "",
+                        url=f"https://{board.host}/{board.site}{path}" if path else "",
+                        apply_url=f"https://{board.host}/{board.site}{path}" if path else "",
                         raw=row,
                     )
                 )

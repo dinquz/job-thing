@@ -870,6 +870,32 @@ class TestProviderJobIds:
         ).fetch(limit=20)
         assert postings[0].job_id == "JR-25509"
         assert postings[0].posted_at is not None
+        # Canonical public form: no locale segment.  Workday answers
+        # /en/{site}/... with HTTP 429 ("job links don't open").
+        assert postings[0].url == (
+            "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
+            "/job/Santa-Clara/Deep-Learning-Engineer_JR-25509"
+        )
+        assert "/en/" not in postings[0].url
+
+    def test_workday_detail_parts_accepts_both_url_forms(self):
+        from backend.providers import job_sources
+
+        old = (
+            "https://nvidia.wd5.myworkdayjobs.com/en/NVIDIAExternalCareerSite"
+            "/job/Remote/Security-Engineer_JR1"
+        )
+        new = (
+            "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
+            "/job/Remote/Security-Engineer_JR1"
+        )
+        expected = (
+            "nvidia.wd5.myworkdayjobs.com",
+            "NVIDIAExternalCareerSite",
+            "job/Remote/Security-Engineer_JR1",
+        )
+        assert job_sources.WorkdaySource.detail_parts(old) == expected
+        assert job_sources.WorkdaySource.detail_parts(new) == expected
 
     def test_workday_applies_us_remote_facets_and_paginates(self, monkeypatch):
         from backend.providers import job_sources
