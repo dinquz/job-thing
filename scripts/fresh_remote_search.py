@@ -73,7 +73,10 @@ from backend.services.job_scraper import (  # noqa: E402
 )
 
 WINDOW_HOURS = search_policy.DEFAULT_MAX_AGE_HOURS
-LIMIT_PER_SOURCE = 1000
+# Platform-wide cap for Lever/Ashby.  Ashby boards are now numerous enough
+# (32 default employers, OpenAI alone posts hundreds) that 1000 silently
+# dropped whole boards.  5000 keeps every configured board represented.
+LIMIT_PER_SOURCE = 5000
 DESCRIPTION_CAP = 3000  # keep Excel usable; full text always at the URL
 SECURITY_TITLE_RE = re.compile(
     r"security|detect|incident|vulnerab|devsecops|threat|soc\b|appsec",

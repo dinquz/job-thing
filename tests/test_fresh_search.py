@@ -354,13 +354,14 @@ class TestStatusVocabulary:
         assert search._platform_truncation_reason("greenhouse", 8115) == ""
 
     def test_lever_and_ashby_report_a_platform_cap(self):
-        assert search._platform_truncation_reason("lever", 1000).startswith(
+        cap = search.LIMIT_PER_SOURCE
+        assert search._platform_truncation_reason("lever", cap).startswith(
             "LIMIT_PER_SOURCE"
         )
-        assert search._platform_truncation_reason("ashby", 1000).startswith(
+        assert search._platform_truncation_reason("ashby", cap).startswith(
             "LIMIT_PER_SOURCE"
         )
-        assert search._platform_truncation_reason("ashby", 999) == ""
+        assert search._platform_truncation_reason("ashby", cap - 1) == ""
 
     def test_truncation_is_its_own_non_healthy_status(self):
         stats = search.SourceStats(platform="greenhouse")

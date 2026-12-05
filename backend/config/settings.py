@@ -58,7 +58,11 @@ class Settings(BaseSettings):
         "anthropic,stripe,airbnb,figma,pinterest,reddit,datadog,elastic,"
         "mongodb,netskope,zscaler,sumologic,recordedfuture,dragos,bishopfox,"
         "tailscale,twilio,vercel,dropbox,robinhood,affirm,brex,instacart,"
-        "gusto,duolingo,discord,asana,scaleai"
+        "gusto,duolingo,discord,asana,scaleai,"
+        # Additional high-comp employers (verified live 2026-12-04).
+        "samsara,toast,rubrik,flexport,qualtrics,block,lyft,intercom,nuro,"
+        "chime,upstart,sofi,pagerduty,newrelic,checkr,airtable,cockroachlabs,"
+        "betterment,circleci,lattice,liftoff,mixpanel,medium"
     )
 
     # Title words that mark seniority tracks to exclude from results.
@@ -107,20 +111,32 @@ class Settings(BaseSettings):
     workday_detail_budget_seconds: int = 300
 
     # Public Lever postings APIs to watch (company slugs, comma-separated).
-    lever_boards: str = "spotify,palantir,kraken"
+    lever_boards: str = "spotify,palantir,anchorage"
 
     # Public Ashby job-board APIs to watch (company slugs, comma-separated).
     # All boards verified live against api.ashbyhq.com.
     ashby_boards: str = (
-        "openai,linear,supabase,notion,vanta,ramp,mercury,cursor,posthog,"
+        "openai,linear,supabase,notion,vanta,ramp,posthog,"
         "hex,sierra,persona,sardine,column,unit,method,synctera,"
-        "decagon,elevenlabs,harvey,runway"
+        "decagon,elevenlabs,harvey,runway,"
+        # Additional high-comp / AI employers (verified live 2026-12-04).
+        "perplexity,cohere,langchain,modal,suno,replit,e2b,warp,character,"
+        "resend,railway,mintlify,clerk"
     )
 
     # Workday career sites, entries as "tenant@host/site" (comma-separated).
     workday_boards: str = (
         "nvidia@nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite,"
-        "intel@intel.wd1.myworkdayjobs.com/External"
+        "intel@intel.wd1.myworkdayjobs.com/External,"
+        # Additional high-comp employers (verified live 2026-12-04).
+        "salesforce@salesforce.wd12.myworkdayjobs.com/External_Career_Site,"
+        "adobe@adobe.wd5.myworkdayjobs.com/external_experienced,"
+        "workday@workday.wd5.myworkdayjobs.com/Workday,"
+        "zoom@zoom.wd5.myworkdayjobs.com/Zoom,"
+        "mastercard@mastercard.wd1.myworkdayjobs.com/CorporateCareers,"
+        "capitalone@capitalone.wd12.myworkdayjobs.com/Capital_One,"
+        "snapchat@snapchat.wd1.myworkdayjobs.com/Snap,"
+        "crowdstrike@crowdstrike.wd5.myworkdayjobs.com/CrowdStrikeCareers"
     )
 
     # ATS ingestion (jobpuller).  Raw responses are cached for six hours by

@@ -265,10 +265,18 @@ URL or stable id; invalid rows are reported and skipped. Neither path bypasses l
 CAPTCHA, rate limits, or anti-bot protections.
 
 Sources are public, key-free APIs only: Arbeitnow, RemoteOK, Jobicy, Greenhouse
-boards, Lever postings, Ashby job boards, and Workday career sites (NVIDIA,
-Intel by default). No authentication, CAPTCHA, or anti-bot circumvention is
-ever attempted — Google/Meta/Apple/Amazon/Microsoft run their own protected
-career sites with no public API, so they are deliberately out of scope.
+boards, Lever postings, Ashby job boards, and Workday career sites. The default
+list targets high-compensation tech/fintech/AI employers — 59 Greenhouse boards
+(Stripe, Airbnb, Coinbase, Databricks, Instacart, Block, Lyft, Chime, Samsara,
+Rubrik, Toast, Flexport, …), 32 Ashby boards (OpenAI, Ramp, Notion, Perplexity,
+Cohere, Harvey, Sierra, …), 3 Lever boards (Spotify, Palantir, Anchorage), and
+10 Workday tenants (NVIDIA, Intel, Salesforce, Adobe, Workday, Mastercard,
+Capital One, Snap, CrowdStrike, Zoom). Every board was probed live before being
+added; override with `LJA_GREENHOUSE_BOARDS`, `LJA_ASHBY_BOARDS`,
+`LJA_LEVER_BOARDS`, and `LJA_WORKDAY_BOARDS`. No authentication, CAPTCHA, or
+anti-bot circumvention is ever attempted — Google/Meta/Apple/Amazon/Microsoft
+run their own protected career sites with no public API, so they are
+deliberately out of scope.
 
 ## Project layout
 
